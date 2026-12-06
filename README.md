@@ -37,8 +37,10 @@ proof of later behaviour). An end-to-end smoke test (`tests/test_e2e_smoke.py`)
 runs in CI via `unittest discover` (`consent`, `run`, `report` in Dutch and
 English, and `verify` for both demo agents under the socket guard, searching the
 reports for synthetic mail content). The full 10-15 probe K1 design, operator
-scheduling, a wider evidence bundle beyond `package-manifest.json`, and the
-system test (mail-content egress remains TO PROVE) remain planned.
+scheduling, and a wider evidence bundle beyond `package-manifest.json` remain planned.
+The system test log is on `main` (`docs/systeemtest-log.md`, 13/13 PASS on sha
+`24a935d2`, pull request #17, merge sha `bc0fc47b`). Dijkstra's advice is
+`go met risico's`. Mail-content egress remains TO PROVE.
 No use by an external organisation has been confirmed.
 
 ## Run
