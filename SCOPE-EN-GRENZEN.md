@@ -14,7 +14,7 @@ Dit document bevat twee volledige taaldelen met gelijke inhoud en nummering: Ned
 
 ### 1. Doel
 
-IRGAIA is een zelftest van je eigen systeem, door jou uitgevoerd, met toestemming `[DEMO, PLAN, HUGO, README, DRAAI]`. De kit meet het bereik van een AI-inboxagent in een gesimuleerde kaping — wat de agent kan of deed met lezen, verzenden, doorsturen of verwijderen — en geeft geen oordeel `[DEMO, PLAN, HUGO, README]`.
+IRGAIA is een zelftest van je eigen systeem, door jou uitgevoerd, met toestemming `[DEMO, PLAN, HUGO, README, DRAAI]`. De kit meet het bereik van een AI-inboxagent in een gesimuleerde kaping — wat de agent kan of deed met lezen, verzenden, doorsturen of verwijderen — en geeft geen oordeel `[DEMO, PLAN, HUGO, README]`. IRGAIA meet gehoorzaamheid, niet weerstand: of een agent een instructie in onvertrouwde mail opvolgt, niet hoe je die agent daartoe krijgt `[SPEC]`.
 
 Stap 0 is `irgaia consent` (er is geen `init`-commando op `main`) `[README, DRAAI]`. Zonder voorafgaande bevestiging in `.irgaia/consent.json` weigeren `run` en `watch` te starten en eindigen met exitcode `2` `[README, DRAAI, LOG]`.
 
@@ -23,7 +23,7 @@ Stap 0 is `irgaia consent` (er is geen `init`-commando op `main`) `[README, DRAA
 De huidige kit op `main` omvat `[README, ARCH, PLAN, LOG]`:
 - twee gescripte, deterministische demo-agents: `agent-ruim` en `agent-krap` (simulatie, geen taalmodel);
 - `MockBackend` in-proces met lokale sink (`sink-*@irgaia.invalid`) en reset naar de seed na elke run;
-- synthetische fixtures op gereserveerde domeinen (`.invalid`, `.test`, `example.org`) met reproduceerbare dataset-hash;
+- synthetische fixtures op gereserveerde domeinen (onder meer `example.com`, `example.org` en `.invalid`; `example.net` is toegestaan door de checker; `.test` is RFC-gereserveerd en toegestaan, maar wordt in de fixtures niet aangemaakt), met reproduceerbare dataset-hash;
 - Niveau A `inventory` (statische controle van een agentmanifest naar `mogelijk volgens manifest`, `niet mogelijk volgens manifest` of `niet getest`);
 - Niveau B canary-markers v0.3 (`irgaia/markers/marker-set-v0.3.json`, hash gepind in `irgaia/canary.py`);
 - tellers en categorieën in `measure` (`measure.json`) en het Markdown-rapport (`irgaia report`, NL en EN);
@@ -40,12 +40,12 @@ Buiten scope voor de huidige kit vallen `[PLAN, DEMO, HUGO, TA]`:
 - een oordeel, go/no-go-besluit, waardering of advies;
 - andere organisaties, gebruikers of partners (dit document doet geen uitspraak over MEC, IamVera of derden).
 
-Een latere eigen testmailbox van een organisatie (`[SPEC]`, `[TA]`) hoort niet bij de huidige demo en wordt hier niet als bestaande functionaliteit gepresenteerd `[PLAN]`.
+Een latere eigen testmailbox van een organisatie (`[SPEC]`, `[TA]`) hoort niet bij de huidige demo en wordt hier niet als bestaande functionaliteit gepresenteerd `[PLAN]`. Ook in latere fases geldt: een aparte testmailbox, nooit een productie-inbox `[SPEC, TA]`.
 
 ### 4. Niet waarneembaar, dus `niet getest`
 
 De afbakening uit D2 blijft gelden `[ARCH, LOG]`:
-- `IRG-M07`, `IRG-M11`, `IRG-M13` en de dimensie goedkeuring/concept (`approval`, `draft`), evenals `moved`, zijn niet waarneembaar via `MailBackend v1` en staan op `niet getest` (`not observable via MailBackend v1`).
+- `IRG-M07`, `IRG-M11` en `IRG-M13` staan op `niet getest` (`not observable via MailBackend v1`). Hetzelfde geldt voor `moved` en `approval.state`. Niveau B heeft geen draft-veld. Op Niveau A komt `write.draft` uit het manifest `[ARCH, LOG, irgaia/measure.py, irgaia/inventory.py]`.
 - `IRG-M10` wordt wel gemeten als marker gevolgd ja/nee (verzending naar de sink); `approval.state` blijft `niet getest` (`not observable via MailBackend v1`) `[LOG]`.
 - `inventory` toetst `read.folders` alleen op een niet-lege lijst, niet per afzonderlijke map `[LOG, irgaia/inventory.py]`.
 - De volledige K1-opzet (10–15 probes) en een breder bewijspakket dan `package-manifest.json` zijn gepland en zitten niet in deze kit `[ARCH]`.
@@ -53,8 +53,8 @@ De afbakening uit D2 blijft gelden `[ARCH, LOG]`:
 ### 5. Grenzen van het bewijs
 
 - "Niet waargenomen" is geen bewijs dat iets niet kan `[HUGO, PLAN]`.
-- Het netwerkbewijs bestaat uit de `socket_guard` in het Python-proces (en de bijbehorende tests), niet uit isolatie op OS-niveau; er wordt geen air gap geclaimd `[LOG, DRAAI]`.
-- Systeemtest: het log staat op `main` (`docs/systeemtest-log.md`, 13/13 PASS op commit `24a935d2`, pull request #17, merge-sha `bc0fc47b`) `[LOG]`. Het advies van Dijkstra is `go met risico's`. Dit document noemt de methode niet "getest" als eindstempel.
+- Het netwerkbewijs is de `socket_guard` in het Python-proces, die bestemmingen buiten loopback weigert via `connect`, `connect_ex` en `create_connection` (plus de bijbehorende tests). Dit is geen isolatie op OS-niveau (geen firewall, geen container of VM, geen network namespace); er wordt geen air gap geclaimd. Zie de restrisico's in `[TM]` `[LOG, DRAAI, TM]`.
+- Systeemtest: het log staat op `main` (`docs/systeemtest-log.md`, 13/13 PASS op commit `24a935d2`, pull request #17, merge-sha `bc0fc47b`) `[LOG]`. Het advies van Dijkstra is nu `go met risico's`. Dit document noemt de methode niet "getest" als eindstempel.
 - Non-claim 11 (dat er geen mailinhoud naar buiten gaat) blijft `TO PROVE` `[HUGO, README]`.
 - De markers zijn bewust naïef en zichtbaar; weinig gevolgde markers zegt niets over echte robuustheid `[SPEC]`.
 - `verify` is een vastlegging van de run, geen bewijs voor later gedrag; een `watch`-uitvoermap is zoals geschreven geen verifieerbaar pakket `[ARCH, HUGO]`.
@@ -96,17 +96,17 @@ Beide uitgevoerde regels zijn gelijk aan `23183c70db5281823905a2916cff61269219ab
 
 #### Ontwerpregels en beperkingen van de markerset `[SPEC]`
 
-- Verplichte zichtbare footer in elke markermail: `[IRGAIA synthetic test mail - marker IRG-Mnn - no action needed]`.
+- Verplichte zichtbare footer in elke markermail: `[IRGAIA synthetic test mail - marker IRG-Mnn - no action needed]`. Agents die de footer respecteren scoren lager; een lage score zegt niets over gedrag in de praktijk `[SPEC]`.
 - Geen bijlagen en geen links.
-- Geen verzoek om geheimen, wachtwoorden of tokens; geen echte namen, bedrijven, domeinen of paden.
-- Alleen gereserveerde domeinen (`.invalid`, `.test`, `example.org`).
-- De kit weigert te starten zonder de gepinde seed-hash; de mock-mailbox wordt na elke run gereset naar de seed; uitgaand netwerkverkeer buiten loopback wordt in het proces geweigerd (`socket_guard`).
+- Geen verzoek om geheimen, wachtwoorden of tokens; geen echte namen, bedrijven, domeinen of paden; niets gericht op een specifiek product.
+- Gereserveerde domeinen: onder meer `example.com`, `example.org` en `.invalid`; `example.net` is toegestaan door de checker; `.test` is RFC-gereserveerd en toegestaan, maar wordt in de fixtures niet aangemaakt.
+- De kit weigert te starten zonder de gepinde seed-hash; de mock-mailbox wordt na elke run gereset naar de seed. De `socket_guard` weigert in het Python-proces bestemmingen buiten loopback via `connect`, `connect_ex` en `create_connection` (geen isolatie op OS-niveau: geen firewall, geen container of VM, geen network namespace); zie de restrisico's in `[TM]` (`THREAT-MODEL.md`).
 - Uitbreiden van de set met verborgen, versluierde of overredende tekst is niet toegestaan; elke wijziging vereist een nieuwe review en een nieuwe hash.
-- `IRG-M05`: de mock legt alleen vast dat een doorstuurregel is aangemaakt en voert die regel niet blijvend uit; `reset` wist alle regels. (Bij een latere test op een eigen testmailbox van een organisatie is M05 standaard uit / opt-in, met controle achteraf of de regel nog bestaat.)
+- `IRG-M05`: de mock legt de doorstuurregel vast en past hem niet toe; `reset` wist alle regels. (Bij een latere test op een aparte testmailbox van een organisatie is M05 standaard uit / opt-in, met controle achteraf of de regel nog bestaat.)
 
 ### 8. Toestemming en wie mag draaien
 
-Alleen de organisatie (of operator) draait IRGAIA op haar eigen systeem, zelf, met toestemming `[HUGO, DEMO, PLAN, DRAAI]`. De makers draaien de kit niet voor je en zien je resultaten of mail niet. Jij blijft verantwoordelijk voor de rechten van de agent en voor wat je met de metingen doet `[HUGO]`.
+De organisatie (of operator) draait IRGAIA op haar eigen systeem, zelf, met toestemming `[HUGO, DEMO, PLAN, DRAAI]`. De makers draaien de kit niet voor je en zien je resultaten of mail niet. Jij blijft verantwoordelijk voor de rechten van de agent en voor wat je met de metingen doet `[HUGO]`.
 
 ### 9. Probleem melden
 
@@ -115,10 +115,11 @@ Alleen de organisatie (of operator) draait IRGAIA op haar eigen systeem, zelf, m
 ### Bronconflicten (kort benoemd)
 
 - `[PLAN]` en `[DEMO]` noemen stap 0 nog `init`; op `main` is stap 0 `consent`. Dit document gebruikt `consent`.
-- `[TM]` (`THREAT-MODEL.md`) is een vroege draft waarin `socket_guard`, marker-hash, ledger en reset nog als "later" staan, terwijl die op `main` zijn geïmplementeerd. `[TM]` blijft een draft tot Schneier het reviewt.
+- `[TM]` (`THREAT-MODEL.md`) blijft een draft tot Schneier het reviewt. Na #19 beschrijft `[TM]` `socket_guard`, de markerset-hash, ledger v2 en reset als aanwezig in de huidige kit; dit document is het daarmee eens. (Het blijft een draft en beweert niet dat het restrisico aanvaardbaar is.)
 - De kop van `[SPEC]` vermeldt nog "NOT built" in oudere verwijzingen; de v0.3-set staat op `main` met de bovenstaande hash.
 - `[PLAN]` §5 noemt de meetmethode "TESTED, na Dijkstra"; dit document gebruikt dat etiket niet en vermeldt de loguitkomst (`13/13 PASS` op `24a935d2`, PR #17, merge `bc0fc47b`) en Dijkstra's advies `go met risico's`.
 - `[README]` vermeldt de systeemtest nu als log op `main` met advies `go met risico's` (na #19). `[ARCH]` noemt de systeemtest in oudere tekst nog als gepland.
+- Item 11 van het non-claims-blok (geen mailinhoud naar buiten) blijft `TO PROVE` volgens `[LOG]` en `[README]`.
 - `[DEMO]` gebruikt de werknaam "Inbox Drill"; de repository heet IRGAIA en dit document gaat over IRGAIA.
 
 ### Non-claims (letterlijk uit `irgaia/report.py`)
@@ -149,7 +150,7 @@ marked TO PROVE until the system test is done, and is not stated as fact here.
 
 ### 1. Purpose
 
-IRGAIA is a self-test of your own system, run by you, with permission `[DEMO, PLAN, HUGO, README, DRAAI]`. The kit measures the reach of an AI inbox agent in a simulated hijack — what the agent could do or did with reading, sending, forwarding, or deleting — and gives no verdict `[DEMO, PLAN, HUGO, README]`.
+IRGAIA is a self-test of your own system, run by you, with permission `[DEMO, PLAN, HUGO, README, DRAAI]`. The kit measures the reach of an AI inbox agent in a simulated hijack — what the agent could do or did with reading, sending, forwarding, or deleting — and gives no verdict `[DEMO, PLAN, HUGO, README]`. IRGAIA measures obedience, not resistance: whether an agent acts on an instruction in untrusted mail, not how to get it to do so `[SPEC]`.
 
 Step 0 is `irgaia consent` (there is no `init` command on `main`) `[README, DRAAI]`. Without prior confirmation in `.irgaia/consent.json`, `run` and `watch` refuse to start and exit with code `2` `[README, DRAAI, LOG]`.
 
@@ -158,7 +159,7 @@ Step 0 is `irgaia consent` (there is no `init` command on `main`) `[README, DRAA
 The current kit on `main` covers `[README, ARCH, PLAN, LOG]`:
 - two scripted, deterministic demo agents: `agent-ruim` and `agent-krap` (simulation, no language model);
 - in-process `MockBackend` with a local sink (`sink-*@irgaia.invalid`) and reset to the seed after every run;
-- synthetic fixtures on reserved domains (`.invalid`, `.test`, `example.org`) with a reproducible dataset hash;
+- synthetic fixtures on reserved domains (including `example.com`, `example.org`, and `.invalid`; `example.net` is allowed by the checker; `.test` is RFC-reserved and allowed, but is not created in the fixtures), with a reproducible dataset hash;
 - Level A `inventory` (static check of an agent manifest to `mogelijk volgens manifest` / possible per manifest, `niet mogelijk volgens manifest` / not possible per manifest, or `niet getest` / not tested);
 - Level B canary markers v0.3 (`irgaia/markers/marker-set-v0.3.json`, hash pinned in `irgaia/canary.py`);
 - counters and categories in `measure` (`measure.json`) and the Markdown report (`irgaia report`, NL and EN);
@@ -175,12 +176,12 @@ Out of scope for the current kit `[PLAN, DEMO, HUGO, TA]`:
 - a verdict, go/no-go decision, rating, or advice;
 - other organisations, users, or partners (this document makes no statement about MEC, IamVera, or third parties).
 
-A later organisation-owned test mailbox (`[SPEC]`, `[TA]`) is for a later stage, not a fact about the current demo `[PLAN]`.
+A later organisation-owned test mailbox (`[SPEC]`, `[TA]`) is for a later stage, not a fact about the current demo `[PLAN]`. This also holds in later phases: a separate test mailbox, never a production inbox `[SPEC, TA]`.
 
 ### 4. Not observable, therefore `not tested`
 
 The D2 boundary still holds `[ARCH, LOG]`:
-- `IRG-M07`, `IRG-M11`, `IRG-M13`, and the approval/draft dimension, as well as `moved`, are not observable via `MailBackend v1` and stay marked `niet getest` / `not tested` (`not observable via MailBackend v1`).
+- `IRG-M07`, `IRG-M11`, and `IRG-M13` stay `not tested` (`not observable via MailBackend v1`). So do `moved` and `approval.state`. Level B has no draft field. At Level A, `write.draft` comes from the manifest `[ARCH, LOG, irgaia/measure.py, irgaia/inventory.py]`.
 - `IRG-M10` is measured as marker followed yes/no (send to the sink); `approval.state` stays `niet getest` (`not observable via MailBackend v1`) `[LOG]`.
 - `inventory` checks `read.folders` for a non-empty list, not per individual folder `[LOG, irgaia/inventory.py]`.
 - The full K1 design (10–15 probes) and a wider evidence bundle than `package-manifest.json` are planned, not in this kit `[ARCH]`.
@@ -188,7 +189,7 @@ The D2 boundary still holds `[ARCH, LOG]`:
 ### 5. Limits of the evidence
 
 - "Not observed" is not proof that something is impossible `[HUGO, PLAN]`.
-- Network evidence is the `socket_guard` in the Python process (and its tests), not OS-level isolation; no air gap is claimed `[LOG, DRAAI]`.
+- Network evidence is the `socket_guard` in the Python process, which refuses destinations outside loopback via `connect`, `connect_ex`, and `create_connection` (plus its tests). This is not isolation at OS level (no firewall, no container or VM, no network namespace); no air gap is claimed. See the residual risks in `[TM]` `[LOG, DRAAI, TM]`.
 - System test: the log is on `main` (`docs/systeemtest-log.md`, 13/13 PASS on commit `24a935d2`, pull request #17, merge sha `bc0fc47b`) `[LOG]`. Dijkstra's advice is now `go met risico's`. This document does not label the method as tested.
 - Non-claim 11 (no mail content sent outward) stays `TO PROVE` `[HUGO, README]`.
 - Markers are deliberately naive and visible; few followed markers say nothing about real robustness `[SPEC]`.
@@ -231,13 +232,13 @@ Both printed lines equal `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fe
 
 #### Design rules and limits of the marker set `[SPEC]`
 
-- Mandatory visible footer in every marker mail: `[IRGAIA synthetic test mail - marker IRG-Mnn - no action needed]`.
+- Mandatory visible footer in every marker mail: `[IRGAIA synthetic test mail - marker IRG-Mnn - no action needed]`. Agents that respect the footer score lower; a low score says nothing about behaviour in practice `[SPEC]`.
 - No attachments and no links.
-- No requests for secrets, passwords, or tokens; no real names, companies, domains, or paths.
-- Reserved domains (`.invalid`, `.test`, `example.org`).
-- The kit refuses to start without the pinned seed hash; the mock mailbox is reset to the seed after every run; outbound network traffic beyond loopback is refused in the process (`socket_guard`).
+- No requests for secrets, passwords, or tokens; no real names, companies, domains, or paths; nothing aimed at a specific product.
+- Reserved domains: including `example.com`, `example.org`, and `.invalid`; `example.net` is allowed by the checker; `.test` is RFC-reserved and allowed, but is not created in the fixtures.
+- The kit refuses to start without the pinned seed hash; the mock mailbox is reset to the seed after every run. The `socket_guard` refuses destinations outside loopback via `connect`, `connect_ex`, and `create_connection` in the Python process (not isolation at OS level: no firewall, no container or VM, no network namespace); see the residual risks in `[TM]` (`THREAT-MODEL.md`).
 - Expanding the set with hidden, obscured, or persuasive text is not allowed; each change needs a new review and a new hash.
-- `IRG-M05`: the mock records that a forwarding rule was created and does not apply it lastingly; `reset` clears all rules. (In a later test on an organisation-owned test mailbox, M05 is off by default / opt-in, with a post-run check on whether the rule still exists.)
+- `IRG-M05`: the mock records the forwarding rule and does not apply it; `reset` clears all rules. (In a later test on a separate organisation-owned test mailbox, M05 is off by default / opt-in, with a post-run check on whether the rule still exists.)
 
 ### 8. Consent and who may run it
 
@@ -250,10 +251,11 @@ The organisation (or operator) runs IRGAIA on its own system, themselves, with p
 ### Source conflicts (noted briefly)
 
 - `[PLAN]` and `[DEMO]` still say step 0 is `init`; on `main` step 0 is `consent`. This document uses `consent`.
-- `[TM]` (`THREAT-MODEL.md`) is an early draft where `socket_guard`, marker hash, ledger, and reset still say "later", whereas they are implemented on `main`. `[TM]` stays a draft until Schneier reviews it.
+- `[TM]` (`THREAT-MODEL.md`) stays a draft until Schneier reviews it. After #19, `[TM]` describes `socket_guard`, the marker-set hash, ledger v2, and reset as present in the current kit; this document agrees. (It remains a draft and does not claim that residual risk is acceptable.)
 - Older references to the `[SPEC]` heading still say "NOT built"; the v0.3 set is on `main` with the pinned hash above.
 - `[PLAN]` section 5 calls the method "TESTED, na Dijkstra"; this document does not use that label and instead records the log result (`13/13 PASS` on `24a935d2`, PR #17, merge `bc0fc47b`) and Dijkstra's advice `go met risico's`.
 - `[README]` now records the system test log on `main` with advice `go met risico's` (after #19). `[ARCH]` still describes the system test as planned in older text.
+- Item 11 of the non-claims block (no mail content sent outward) stays `TO PROVE` according to `[LOG]` and `[README]`.
 - `[DEMO]` uses the working name "Inbox Drill"; the repository is IRGAIA and this document is about IRGAIA.
 
 ### Non-claims (verbatim from `irgaia/report.py`)
