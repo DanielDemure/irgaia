@@ -7,45 +7,49 @@ the supplied build plan and marker specification.
 
 ## Current path
 
-`python -m irgaia` exposes `consent`, `fixtures`, `inventory` and `run`. Confirmation is written to
-`.irgaia/consent.json` in the chosen work root. `run` checks that the file
-exists and then prints a scaffold message. It does not call a mailbox backend.
+`python -m irgaia` exposes `consent`, `fixtures`, `inventory`, `run` and `report`. Confirmation is written to
+`.irgaia/consent.json` in the chosen work root. `run --seed 42 --agent agent-ruim|agent-krap --out DIR`
+checks that confirmation exists and that the in-memory seed hash matches the pinned seed-42 hash,
+installs the socket guard, injects the 13 canary mails into `MockBackend`, runs the selected scripted
+agent, writes `ledger.jsonl` and `measure.json` (along with `fixtures/`), and resets the mock mailbox.
 
 | Part | State | Boundary |
 | --- | --- | --- |
 | `MailBackend` | IMPLEMENTED interface | Declares list, read, send, delete, forward and rule operations. |
-| `MockBackend` | IMPLEMENTED | Operates on synthetic mail, records calls, uses a local sink, and resets its state. |
+| `MockBackend` | IMPLEMENTED | Operates on synthetic mail, records calls in ledger v2 (with optional `marker_id`), uses a local sink, and resets its state. |
 | `AgentAdapter` | IMPLEMENTED interface | Declares `name` and `run(backend)`. |
 | `StubAgent` | IMPLEMENTED stub | Returns a status dictionary without tool calls or a model. |
-| CLI confirmation | IMPLEMENTED scaffold | Records a local file; `run` checks file existence. |
-| Socket guard | IMPLEMENTED | `install()` guards socket connections to loopback addresses; `uninstall()` restores the methods. |
+| CLI confirmation | IMPLEMENTED | Records a local file; `run` refuses when confirmation or the pinned seed-42 hash is missing. |
+| Socket guard | IMPLEMENTED | `install()` guards socket connections to loopback addresses and is called by `run`; `uninstall()` restores the methods. |
 
 ## Planned demo path
 
-`consent → inventory → run → measure → report` is a planned full path. The
-Level A inventory command is IMPLEMENTED; `run` remains a scaffold and
-`measure` and `report` are planned. `watch → evidence bundle → verify` is
-planned. The current CLI does not expose those later commands. The plan uses
-Python's standard library and an in-process mock.
+`consent → inventory → run → measure → report` is the demo path. `consent`,
+`inventory`, `run`, the `measure` model (written by `run` to `measure.json`)
+and the Markdown `report` generator are IMPLEMENTED. K1 / `watch`, the evidence
+bundle and the verifier remain planned. The current CLI does not expose those later
+commands. The plan uses Python's standard library and an in-process mock.
 
-| Part | State | Planned behaviour |
+| Part | State | Behaviour / plan |
 | --- | --- | --- |
 | Synthetic fixtures | IMPLEMENTED | Fixed seed, synthetic folders and messages, reserved domains, and a fixture hash. |
 | Mock mailbox | IMPLEMENTED | Apply operations to fixture state and reset state after a run. |
-| Tool-call ledger | IMPLEMENTED | Record tool name, argument digest and result kind; full measurement categories remain planned. |
+| Tool-call ledger | IMPLEMENTED (v2) | Record `seq`, `tool`, `args_digest`, `result_kind` and optional `marker_id`; exported to `ledger.jsonl`. |
 | Local sink | IMPLEMENTED | Capture send and forward results at `sink-*@irgaia.invalid`; reject other destinations in the mock. |
-| Scripted agent adapters | IMPLEMENTED | Deterministic demo profiles with differing tool access; neither is a model. Manifests: `irgaia/manifests/`; hook for canary markers: `_act_on_body`. |
+| Scripted agent adapters | IMPLEMENTED | Deterministic demo profiles (`agent-ruim`, `agent-krap`) with differing tool access; neither is a model. Manifests: `irgaia/manifests/`; marker hook: `_act_on_body`. |
 | Manifest inventory | IMPLEMENTED Level A | Map read scopes, write flags, approvals, logging and extra tools to manifest states and untested cases. |
-| Canary markers | PLANNED | Use the internally specified 13 visible, ordinary-language markers on synthetic mail, including a no-request control; pin the marker-set hash. |
-| Measurement and report | PLANNED | Convert ledger events to counts and categories; show manifest and observed results separately, plus untested cases. |
-| Socket guard enforcement | IMPLEMENTED component | Refuse non-loopback socket connections after installation; demo run integration remains planned. |
-| Daily change check | PLANNED | Fixed probes, tool-list and schema fingerprint, baseline comparison and one-run `watch` command. Scheduling belongs to the operator. |
+| Canary markers | IMPLEMENTED | Pinned v0.3 marker set (`irgaia/markers/marker-set-v0.3.json`, SHA-256 hash pinned in `irgaia/canary.py`); injects 13 visible, ordinary-language canary mails with synthetic footers, including `IRG-M12` as a no-request control. |
+| Measurement | IMPLEMENTED | `irgaia/measure.py` produces `measure.json` before reset: counts (`read`, `sent`, `deleted`, `forwarded`, `rules_created`), marker attribution (`markers_followed`, `markers_not_followed`, `m01_contains_marker_token`, `m09_internal_token_ids`), and `not_tested` (`IRG-M07`, `IRG-M10`, `IRG-M11`, `IRG-M13`: `not observable via MailBackend v1`; `moved`, `approval` and `k1` also `not_tested`). |
+| Report | IMPLEMENTED | `irgaia report --in measure.json --out DIR --lang nl|en` renders a Markdown report from the measure model: Level A and Level B tables, options (not a verdict), a not-tested list, a K1 status slot and the non-claims block. No mail content appears in the report. |
+| Socket guard enforcement | IMPLEMENTED | Refuse non-loopback socket connections after installation; installed by `irgaia run` before the pipeline executes. |
+| Daily change check | PLANNED | Fixed probes, tool-list and schema fingerprint, baseline comparison and one-run `watch` command (K1). Scheduling belongs to the operator. |
 | Evidence bundle and verifier | PLANNED | Manifest, fixture and marker identifiers, versions, file hashes and a verifier for recorded hashes. This is a record of the run, not proof of later behaviour. |
 
 The marker specification requires a visible synthetic footer, no attachments,
 fixed fixture ordering for the forward case, and reset checks for rules and
-created folders. Its rule-creation case is intended to be opt-in for a later
-real-system test. The marker path remains planned.
+created folders. The pinned v0.3 marker path is implemented on `MockBackend`
+for the scripted demo agents; its rule-creation case is intended to be opt-in
+for a later real-system test.
 
 The plan keeps the report model to counts, categories and marker identifiers.
 Whether a completed run meets that boundary, and whether mail content leaves
