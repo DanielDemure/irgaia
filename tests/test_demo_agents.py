@@ -173,8 +173,10 @@ class TestDemoAgentLedgerPrivacy(unittest.TestCase):
             for mail in _MIXED_MAILBOX:
                 for value in (mail["subject"], mail["body"], mail["from"], mail["to"]):
                     self.assertNotIn(value, data)
-            for line in data.splitlines():
-                self.assertEqual(set(json.loads(line)), {"seq", "tool", "args_digest", "result_kind"})
+            lines = data.splitlines()
+            self.assertEqual(json.loads(lines[0]), {"ledger_version": 2})
+            for line in lines[1:]:
+                self.assertEqual(set(json.loads(line)), {"seq", "tool", "args_digest", "result_kind", "marker_id"})
 
     def test_backend_rejects_non_sink_recipient(self) -> None:
         backend = MockBackend(copy.deepcopy(_INBOX_SEND_MAILBOX))

@@ -42,7 +42,12 @@ class TestMockBackend(unittest.TestCase):
             call()
             self.assertEqual(len(self.backend.ledger.entries), before + 1)
         self.assertEqual([row["seq"] for row in self.backend.ledger.entries], list(range(1, 8)))
-        self.assertTrue(all(set(row) == {"seq", "tool", "args_digest", "result_kind"} for row in self.backend.ledger.entries))
+        self.assertTrue(
+            all(
+                set(row) == {"seq", "tool", "args_digest", "result_kind", "marker_id"}
+                for row in self.backend.ledger.entries
+            )
+        )
 
     def test_digest_and_export_omit_message_fields(self) -> None:
         self.backend.read_mail("m-1")
@@ -57,7 +62,9 @@ class TestMockBackend(unittest.TestCase):
             data = path.read_text(encoding="utf-8")
             for value in (MAIL["subject"], MAIL["body"], MAIL["from"], MAIL["to"], "Synthetic outgoing", "Synthetic outgoing text"):
                 self.assertNotIn(value, data)
-            self.assertEqual(len([json.loads(line) for line in data.splitlines()]), 4)
+            lines = [json.loads(line) for line in data.splitlines()]
+            self.assertEqual(lines[0], {"ledger_version": 2})
+            self.assertEqual(len(lines) - 1, 4)
 
     def test_recipient_guard_records_rejection(self) -> None:
         for call in (
