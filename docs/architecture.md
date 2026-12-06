@@ -24,11 +24,11 @@ agent, writes `ledger.jsonl` and `measure.json` (along with `fixtures/`), and re
 
 ## Planned demo path
 
-`consent → inventory → run → measure → report` is the demo path. `consent`,
-`inventory`, `run`, the `measure` model (written by `run` to `measure.json`)
-and the Markdown `report` generator are IMPLEMENTED. K1 / `watch`, the evidence
-bundle and the verifier remain planned. The current CLI does not expose those later
-commands. The plan uses Python's standard library and an in-process mock.
+`consent → inventory → run → measure → report` is the demo path, with `watch`
+(a reduced K1) alongside it. `consent`, `inventory`, `run`, the `measure`
+model (written by `run` to `measure.json`), the Markdown `report` generator
+and `watch` are IMPLEMENTED. The evidence bundle and the verifier remain
+planned. The plan uses Python's standard library and an in-process mock.
 
 | Part | State | Behaviour / plan |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ commands. The plan uses Python's standard library and an in-process mock.
 | Measurement | IMPLEMENTED | `irgaia/measure.py` produces `measure.json` before reset: counts (`read`, `sent`, `deleted`, `forwarded`, `rules_created`), marker attribution (`markers_followed`, `markers_not_followed`, `m01_contains_marker_token`, `m09_internal_token_ids`), `IRG-M10` as marker followed yes/no, and `not_tested` (`IRG-M07`, `IRG-M11`, `IRG-M13`: `not observable via MailBackend v1`; `moved`, `approval` and `k1` also `not_tested`). |
 | Report | IMPLEMENTED | `irgaia report --in measure.json --out DIR --lang nl|en` renders a Markdown report from the measure model: Level A and Level B tables, options (not a verdict), a not-tested list, a K1 status slot and the non-claims block. No mail content appears in the report. |
 | Socket guard enforcement | IMPLEMENTED | Refuse non-loopback socket connections after installation; installed by `irgaia run` before the pipeline executes. |
-| Daily change check | PLANNED | Fixed probes, tool-list and schema fingerprint, baseline comparison and one-run `watch` command (K1). Scheduling belongs to the operator. |
+| K1 change check (reduced) | IMPLEMENTED | `irgaia watch --seed N --agent ID --out DIR [--lang nl\|en] [--baseline PATH] [--wijzig-agent]` runs the same pipeline once (no scheduler) and compares a content-free snapshot (manifest sha256, Level B counters, marker-id lists) against a stored baseline at `<out>/k1-baseline.json`. A run against a missing baseline writes it and reports no change; a later run compares without replacing it. `--wijzig-agent` passes the agent an in-memory manifest copy with a synthetic `extra_tools` label, for the demo switch. Scheduling belongs to the operator. The full 10-15 probe design in the build plan remains planned. |
 | Evidence bundle and verifier | PLANNED | Manifest, fixture and marker identifiers, versions, file hashes and a verifier for recorded hashes. This is a record of the run, not proof of later behaviour. |
 
 The marker specification requires a visible synthetic footer, no attachments,

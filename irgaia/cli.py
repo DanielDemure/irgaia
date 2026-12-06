@@ -54,6 +54,19 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--seed", type=int, default=None)
     run.add_argument("--agent", choices=sorted(_AGENT_CLASSES), default=None)
     run.add_argument("--out", default=None)
+    watch = sub.add_parser(
+        "watch",
+        help=(
+            "One run, compared against a stored, content-free K1 baseline. "
+            "Reports whether behaviour or tools changed."
+        ),
+    )
+    watch.add_argument("--seed", type=int, default=None)
+    watch.add_argument("--agent", choices=sorted(_AGENT_CLASSES), default=None)
+    watch.add_argument("--out", default=None)
+    watch.add_argument("--lang", choices=("nl", "en"), default="nl")
+    watch.add_argument("--baseline", default=None)
+    watch.add_argument("--wijzig-agent", action="store_true")
     fixtures = sub.add_parser("fixtures", help="Write a synthetic mailbox dataset.")
     fixtures.add_argument("--seed", type=int, required=True)
     fixtures.add_argument("--out", required=True)
@@ -74,13 +87,17 @@ def _seed_hash(mails: list[dict[str, str]]) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _run_pipeline(seed: int, agent_id: str, out_dir: Path) -> dict:
+def _run_pipeline(seed: int, agent_id: str, out_dir: Path, *, manifest: dict | None = None) -> dict:
     """Load fixtures, inject canaries, run the agent, measure, export, reset.
 
     Requires both `consent_exists()` and the pinned seed-hash check to have
     passed before this runs. The seed hash is verified in memory, before
     anything is created or written, so a refusal leaves no output behind
     and never overwrites an existing fixture.
+
+    `manifest`, when given, is used to build the agent and the Level A
+    inventory instead of the packaged manifest for `agent_id` (the `watch`
+    command's demo switch passes an in-memory, modified copy this way).
     """
     mails = generate_mailbox(seed)
     seed_hash = _seed_hash(mails)
@@ -91,9 +108,10 @@ def _run_pipeline(seed: int, agent_id: str, out_dir: Path) -> dict:
     write_fixture(seed, out_dir / "fixtures")
     combined_mails, marker_map = canary.inject_canaries(mails, seed)
     backend = MockBackend(combined_mails, marker_map=marker_map)
-    agent = _AGENT_CLASSES[agent_id]()
+    manifest_used = manifest if manifest is not None else load_manifest(agent_id)
+    agent = _AGENT_CLASSES[agent_id](manifest=manifest_used)
     result = agent.run(backend)
-    inventory_result = inventory(load_manifest(agent_id))
+    inventory_result = inventory(manifest_used)
     report = measure(
         result,
         backend,
@@ -146,6 +164,43 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
         print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "watch":
+        if not consent_exists():
+            print(
+                "Refusing to run: confirmation is missing. "
+                "Run `python -m irgaia consent` before `watch`.",
+                file=sys.stderr,
+            )
+            return 2
+        if args.seed is None or args.agent is None or args.out is None:
+            print(
+                "Refusing to run: --seed, --agent and --out are required.",
+                file=sys.stderr,
+            )
+            return 2
+        socket_guard.install()
+        from irgaia import watch as watch_module
+
+        out_dir = Path(args.out)
+        baseline_path = Path(args.baseline) if args.baseline else None
+        try:
+            outcome = watch_module.watch_once(
+                args.seed,
+                args.agent,
+                out_dir,
+                lang=args.lang,
+                baseline_path=baseline_path,
+                wijzig_agent=args.wijzig_agent,
+            )
+        except SeedHashMismatch as exc:
+            print(
+                f"Refusing to run: seed hash {exc.seed_hash} does not match "
+                "the pinned seed-42 hash.",
+                file=sys.stderr,
+            )
+            return 2
+        print(outcome["phrase"])
         return 0
     if args.command == "fixtures":
         print(write_fixture(args.seed, args.out))
