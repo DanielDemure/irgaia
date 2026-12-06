@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from irgaia import __version__
+from irgaia.verify import write_package_manifest
 
 MARKER = re.compile(r"IRG-M\d{2}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,60}\Z")
@@ -237,4 +238,5 @@ def report_from_path(input_path: str | Path, output_dir: str | Path, lang: str) 
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"report-{lang}.md"
     path.write_text(report, encoding="utf-8", newline="\n")
+    write_package_manifest(out)
     return path
