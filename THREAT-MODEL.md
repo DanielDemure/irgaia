@@ -86,13 +86,15 @@ on this tree:
   `sendmsg`, and it does not patch name resolution.
 - The guard does not cover subprocesses, other processes, native
   extensions, or `ctypes`.
+- A real agent running outside this Python process, including on
+  another host, is not covered by the guard.
 - Code in the same process can disable the guard with `uninstall()`.
 - `run` and `watch` call `socket_guard.install()` (`cli.py`); the
   other commands do not.
 
 Recommendation (defense in depth): a network namespace or a container
-without egress, required as soon as real agents are used. The current
-kit has no such isolation.
+without egress, with an egress-deny rule, required as soon as real
+agents are used. The current kit has no such isolation.
 
 This draft does not claim that residual risk is acceptable.
 
