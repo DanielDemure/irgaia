@@ -245,4 +245,4 @@ Result: PASS.
 
 ## Advice
 
-Advice from Dijkstra: pending. (The go / go-met-risicos / no-go judgement belongs to Edsger Dijkstra, not to this agent.)
+Advice from Dijkstra: go met risico's. Recorded for this system test log (pull request #17, merge sha `bc0fc47b`; cases run on pinned sha `24a935d2`). This advice is not a claim that the measurement method is TESTED. Item 11 of the non-claims list (no mail content sent outward) stays TO PROVE.
