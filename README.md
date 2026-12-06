@@ -26,10 +26,19 @@ canary mail injection, the consent-gated `run` command (pinned to seed 42),
 and the `measure` model (`measure.json`). Markers `IRG-M07`,
 `IRG-M11` and `IRG-M13` are marked not tested (`not observable via MailBackend
 v1`); `IRG-M10` is measured as marker followed yes/no; and `IRG-M12` is a
-no-request control. The Markdown report generator (irgaia report, Dutch and English, rendered
-from measure.json) is IMPLEMENTED. A reduced K1 change check (`watch`,
+no-request control. The Markdown report generator (`irgaia report`, Dutch and English, rendered
+from `measure.json`) is IMPLEMENTED. A reduced K1 change check (`watch`,
 comparing against a stored, content-free baseline, with a `--wijzig-agent`
-demo switch) is IMPLEMENTED. The evidence bundle and verifier are planned.
+demo switch) is IMPLEMENTED. Package verification (`irgaia verify --package DIR`)
+is IMPLEMENTED: `run` and `report` write `package-manifest.json` (SHA-256 of raw
+file bytes, paths and digests) in the output directory, and `verify` exits
+non-zero while naming changed, missing or extra files (a record of the run, not
+proof of later behaviour). An end-to-end smoke test (`tests/test_e2e_smoke.py`)
+runs in CI via `unittest discover` (`consent`, `run`, `report` in Dutch and
+English, and `verify` for both demo agents under the socket guard, searching the
+reports for synthetic mail content). The full 10-15 probe K1 design, operator
+scheduling, a wider evidence bundle beyond `package-manifest.json`, and the
+system test (mail-content egress remains TO PROVE) remain planned.
 No use by an external organisation has been confirmed.
 
 ## Run
@@ -44,6 +53,7 @@ python -m irgaia inventory --manifest ./irgaia/manifests/agent-ruim.json
 python -m irgaia run --seed 42 --agent agent-ruim --out ./out-ruim
 python -m irgaia run --seed 42 --agent agent-krap --out ./out-krap
 python -m irgaia report --in ./out-ruim/measure.json --out ./report-ruim --lang en
+python -m irgaia verify --package ./out-ruim
 python -m irgaia watch --seed 42 --agent agent-ruim --out ./out-ruim
 python -m irgaia watch --seed 42 --agent agent-ruim --out ./out-ruim --wijzig-agent --lang en
 ```
@@ -55,13 +65,19 @@ the pinned seed-42 hash. With confirmation present and seed 42, `run` installs
 the socket guard, writes fixtures under `<out>/fixtures`, injects the 13 canary
 mails into the in-process `MockBackend`, runs the selected scripted agent
 (`agent-ruim` or `agent-krap`), writes `<out>/ledger.jsonl` (ledger v2 with
-optional `marker_id`) and `<out>/measure.json` (the `measure` model), prints
-the measurement JSON, and resets the mock mailbox. No external mailbox
-connection is made by this command. Run the checks with
+optional `marker_id`), `<out>/measure.json` (the `measure` model) and
+`<out>/package-manifest.json` (SHA-256 digests of raw file bytes, paths and
+digests), prints the measurement JSON, and resets the mock mailbox. No external
+mailbox connection is made by this command. Run the checks (including the
+end-to-end smoke test `tests/test_e2e_smoke.py`) with
 `python -m unittest discover -s tests -v`.
 `fixtures` writes a synthetic mailbox dataset. `inventory` reads a JSON
 manifest and prints Level A checklist states without mailbox content. `report`
-writes a Markdown report (`--lang nl` or `--lang en`) from a `measure.json`.
+writes a Markdown report (`--lang nl` or `--lang en`) from a `measure.json` and
+writes `package-manifest.json` in its output directory. `verify --package DIR`
+compares regular files in `DIR` against `package-manifest.json`, exits non-zero
+when differences are found, and names `changed:`, `missing:` or `extra:` files;
+it is a record of the run, not proof of later behaviour.
 `watch` runs the same pipeline once, under the same confirmation and
 seed-hash gate as `run`, and compares a content-free snapshot (the sha256 of
 the agent manifest used, plus the Level B counters and marker-id lists)
@@ -77,7 +93,7 @@ a detected change without a new packaged manifest file.
 
 ## Layout
 
-- `irgaia/` — CLI, confirmation, interfaces, fixtures, mock mailbox, inventory, canary markers and measurement
+- `irgaia/` — CLI, confirmation, interfaces, fixtures, mock mailbox, inventory, canary markers, measurement, report, watch and verify
 - `tests/` — unittest suite and lint lists
 - `tools/` — wording lint, domain lint, gitleaks pin
 - `docs/` — draft proposal, architecture and licence questions

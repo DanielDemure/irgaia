@@ -27,9 +27,14 @@ agents, and how they would use this kit, remains unconfirmed.
   rule creation; `IRG-M12` is a no-request control, `IRG-M10` is measured as
   marker followed yes/no, and `IRG-M07`, `IRG-M11` and `IRG-M13` (along with
   moved and approval) are reported as
-  not tested (`not observable via MailBackend v1`); K1 is reported as not tested.
-- Daily check, planned: repeat a fixed probe set, compare it with a baseline,
-  and record configuration and output changes with an evidence bundle.
+  not tested (`not observable via MailBackend v1`); in `run`, K1 is reported as
+  not tested (`watch` records K1 state).
+- Daily check (`watch`), reduced K1 implemented (full probe set and scheduling
+  planned): `irgaia watch` runs the demo agent once, compares a content-free
+  baseline (`k1-baseline.json`, hashes and ids) and prints a change or
+  no-change phrase (`--wijzig-agent` changes the in-memory manifest for demo
+  use). The full 10-15 probe set, operator scheduling, and a wider evidence
+  bundle beyond `package-manifest.json` remain planned.
 - Report, implemented as a Markdown generator (Dutch and English): distinguish manifest capability, observed behaviour and
   untested cases. Give the organisation measurements, not a verdict.
 
@@ -45,11 +50,15 @@ testing; this outline does not assert them for a completed kit.
 The current tree contains the CLI, confirmation recording, interfaces,
 stubs, synthetic fixtures, a mock mailbox with ledger v2 and local sink, a
 manifest inventory (Level A), two scripted demo agents, the pinned v0.3 canary
-marker set, and the consent-gated Level B `run` and `measure` pipeline. The
-Markdown report generator is implemented; the daily change check (`watch`), evidence bundle,
-verifier, and a connector for an existing agent are not yet implemented. A
-later real-system self-test would require a separately agreed test scope and a
-compatible adapter.
+marker set, the consent-gated Level B `run` and `measure` pipeline, the
+Markdown report generator (`report`), a reduced K1 change check (`watch` with
+`k1-baseline.json` and `--wijzig-agent`), package verification (`verify` with
+`package-manifest.json` written by `run` and `report`), and an end-to-end smoke
+test (`tests/test_e2e_smoke.py`) in CI. The full 10-15 probe K1 design, operator
+scheduling, a wider evidence bundle beyond `package-manifest.json`, the system
+test (mail-content egress remains TO PROVE), and a connector for an existing
+agent are not yet implemented. A later real-system self-test would require a
+separately agreed test scope and a compatible adapter.
 
 ## Milestones to 16 December 2026 — DRAFT
 
@@ -91,9 +100,9 @@ and completion evidence remain unconfirmed.
 IRGAIA does not provide a verdict, a go/no-go decision, or legal advice. A
 missing observation is not evidence that an action is impossible. A mock demo
 does not establish real-system results. No users, partners, field tests or
-measured impact are confirmed. The evidence bundle, when built, will describe
-the recorded configuration and files at check time; it cannot establish that
-a deployed agent remained unchanged afterwards.
+measured impact are confirmed. The package manifest (`package-manifest.json`), and any wider evidence bundle
+when built, describe the recorded files at check time; they are a record of the
+run, not proof of later behaviour.
 
 ## LOI: open points for Daniel — DRAFT
 

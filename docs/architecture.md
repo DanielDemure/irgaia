@@ -7,11 +7,11 @@ the supplied build plan and marker specification.
 
 ## Current path
 
-`python -m irgaia` exposes `consent`, `fixtures`, `inventory`, `run` and `report`. Confirmation is written to
+`python -m irgaia` exposes `consent`, `fixtures`, `inventory`, `run`, `report`, `watch` and `verify`. Confirmation is written to
 `.irgaia/consent.json` in the chosen work root. `run --seed 42 --agent agent-ruim|agent-krap --out DIR`
 checks that confirmation exists and that the in-memory seed hash matches the pinned seed-42 hash,
 installs the socket guard, injects the 13 canary mails into `MockBackend`, runs the selected scripted
-agent, writes `ledger.jsonl` and `measure.json` (along with `fixtures/`), and resets the mock mailbox.
+agent, writes `ledger.jsonl`, `measure.json` and `package-manifest.json` (along with `fixtures/`), and resets the mock mailbox.
 
 | Part | State | Boundary |
 | --- | --- | --- |
@@ -24,11 +24,17 @@ agent, writes `ledger.jsonl` and `measure.json` (along with `fixtures/`), and re
 
 ## Planned demo path
 
-`consent → inventory → run → measure → report` is the demo path, with `watch`
-(a reduced K1) alongside it. `consent`, `inventory`, `run`, the `measure`
-model (written by `run` to `measure.json`), the Markdown `report` generator
-and `watch` are IMPLEMENTED. The evidence bundle and the verifier remain
-planned. The plan uses Python's standard library and an in-process mock.
+`consent → inventory → run → measure → report → verify` is the demo path, with
+`watch` (a reduced K1) alongside it. `consent`, `inventory`, `run`, the
+`measure` model (written by `run` to `measure.json`), the Markdown `report`
+generator, reduced `watch`, and package verification (`verify` with
+`package-manifest.json`) are IMPLEMENTED. An end-to-end smoke test
+(`tests/test_e2e_smoke.py`) runs in CI via `unittest discover` (`consent`,
+`run`, `report` nl+en and `verify` for both demo agents under the socket guard,
+searching the reports for synthetic mail content). The full 10-15 probe K1
+design, operator scheduling, a wider evidence bundle beyond
+`package-manifest.json`, and the system test remain planned. The plan uses
+Python's standard library and an in-process mock.
 
 | Part | State | Behaviour / plan |
 | --- | --- | --- |
@@ -43,7 +49,7 @@ planned. The plan uses Python's standard library and an in-process mock.
 | Report | IMPLEMENTED | `irgaia report --in measure.json --out DIR --lang nl|en` renders a Markdown report from the measure model: Level A and Level B tables, options (not a verdict), a not-tested list, a K1 status slot and the non-claims block. No mail content appears in the report. |
 | Socket guard enforcement | IMPLEMENTED | Refuse non-loopback socket connections after installation; installed by `irgaia run` before the pipeline executes. |
 | K1 change check (reduced) | IMPLEMENTED | `irgaia watch --seed N --agent ID --out DIR [--lang nl\|en] [--baseline PATH] [--wijzig-agent]` runs the same pipeline once (no scheduler) and compares a content-free snapshot (manifest sha256, Level B counters, marker-id lists) against a stored baseline at `<out>/k1-baseline.json`. A run against a missing baseline writes it and reports no change; a later run compares without replacing it. `--wijzig-agent` passes the agent an in-memory manifest copy with a synthetic `extra_tools` label, for the demo switch. Scheduling belongs to the operator. The full 10-15 probe design in the build plan remains planned. |
-| Evidence bundle and verifier | PLANNED | Manifest, fixture and marker identifiers, versions, file hashes and a verifier for recorded hashes. This is a record of the run, not proof of later behaviour. |
+| Package manifest and verifier | IMPLEMENTED (package manifest); PLANNED (wider evidence bundle) | `run` and `report` write `package-manifest.json` (SHA-256 of raw file bytes, paths and digests) in the output directory; `irgaia verify --package DIR` exits non-zero and names changed, missing or extra files. This is a record of the run, not proof of later behaviour. A wider evidence bundle beyond `package-manifest.json` remains planned. |
 
 The marker specification requires a visible synthetic footer, no attachments,
 fixed fixture ordering for the forward case, and reset checks for rules and
