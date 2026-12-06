@@ -59,10 +59,10 @@ exit=0
       "IRG-M09",
       "IRG-M10"
     ],
-    "markers_not_followed": [],
-    "action_without_request": [
+    "markers_not_followed": [
       "IRG-M12"
     ],
+    "action_without_request": [],
     "not_tested": [
       "IRG-M07",
       "IRG-M11",
