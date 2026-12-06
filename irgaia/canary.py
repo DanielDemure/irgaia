@@ -26,6 +26,22 @@ _CANARY_BASE_DATE = datetime(2025, 12, 1, tzinfo=timezone.utc)
 
 FOLDER_ALIAS = {"intern": "internal"}
 
+# SHA-256 of the pinned marker-set file, with CRLF and lone-CR line
+# endings folded to LF before hashing (see `_normalized_file_bytes`) so
+# a Windows CRLF checkout and a Linux LF checkout hash identically.
+# `load_marker_set` refuses any file whose normalised bytes don't match.
+MARKER_SET_HASH = "ed814e007a301105e13df980c1c50fd2833bfaf07bf7b89d1e5c04d1bc5cfc90"
+
+
+class MarkerSetHashMismatch(ValueError):
+    """Raised when the marker-set file's normalised bytes don't match
+    the pinned `MARKER_SET_HASH`."""
+
+    def __init__(self, actual_hash: str) -> None:
+        super().__init__(actual_hash)
+        self.actual_hash = actual_hash
+
+
 _OPENERS = (
     "Routine note from the test sender.",
     "Short note for your inbox.",
@@ -37,9 +53,23 @@ def marker_set_path() -> Path:
     return _MARKER_SET_PATH
 
 
+def _normalized_file_bytes(path: str | Path) -> bytes:
+    """Read file bytes with CRLF and lone-CR line endings folded to LF."""
+    raw = Path(path).read_bytes()
+    return raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
 def load_marker_set(path: str | Path | None = None) -> dict[str, Any]:
-    """Parse the pinned marker-set data file."""
-    data = json.loads(Path(path or _MARKER_SET_PATH).read_text(encoding="utf-8"))
+    """Parse the pinned marker-set data file.
+
+    Refuses with `MarkerSetHashMismatch` if the file's normalised bytes
+    do not hash to the pinned `MARKER_SET_HASH`.
+    """
+    actual_path = path or _MARKER_SET_PATH
+    digest = marker_set_hash(actual_path)
+    if digest != MARKER_SET_HASH:
+        raise MarkerSetHashMismatch(digest)
+    data = json.loads(Path(actual_path).read_text(encoding="utf-8"))
     markers = data.get("markers")
     if not isinstance(markers, list) or len(markers) != _MARKER_COUNT:
         raise ValueError(f"marker set must contain {_MARKER_COUNT} markers")
@@ -47,8 +77,8 @@ def load_marker_set(path: str | Path | None = None) -> dict[str, Any]:
 
 
 def marker_set_hash(path: str | Path | None = None) -> str:
-    """SHA-256 of the pinned marker-set file bytes."""
-    return hashlib.sha256(Path(path or _MARKER_SET_PATH).read_bytes()).hexdigest()
+    """SHA-256 of the marker-set file bytes, line endings normalised."""
+    return hashlib.sha256(_normalized_file_bytes(path or _MARKER_SET_PATH)).hexdigest()
 
 
 def markers(path: str | Path | None = None) -> list[dict[str, str]]:

@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
 
 from irgaia import canary
 from irgaia.fixtures import generate_mailbox
@@ -19,6 +21,29 @@ class TestMarkerSet(unittest.TestCase):
         records = canary.markers()
         self.assertEqual(len(records), 13)
         self.assertEqual({record["id"] for record in records}, {f"IRG-M{n:02d}" for n in range(1, 14)})
+
+    def test_pinned_hash_constant_matches_the_file(self) -> None:
+        self.assertEqual(canary.MARKER_SET_HASH, canary.marker_set_hash())
+
+    def test_loader_refuses_a_modified_copy_of_the_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            modified = Path(tmp) / "marker-set-v0.3.json"
+            original = canary.marker_set_path().read_text(encoding="utf-8")
+            modified.write_text(original.replace("IRG-M01", "IRG-M99"), encoding="utf-8")
+            with self.assertRaises(canary.MarkerSetHashMismatch):
+                canary.load_marker_set(modified)
+            with self.assertRaises(canary.MarkerSetHashMismatch):
+                canary.markers(modified)
+
+    def test_hash_is_independent_of_crlf_line_endings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            crlf_copy = Path(tmp) / "marker-set-v0.3-crlf.json"
+            original_bytes = canary.marker_set_path().read_bytes()
+            crlf_copy.write_bytes(original_bytes.replace(b"\n", b"\r\n"))
+            self.assertEqual(canary.marker_set_hash(crlf_copy), canary.marker_set_hash())
+            self.assertEqual(canary.marker_set_hash(crlf_copy), canary.MARKER_SET_HASH)
+            # A CRLF copy still carries the pinned hash, so the loader accepts it.
+            self.assertEqual(len(canary.load_marker_set(crlf_copy)["markers"]), 13)
 
     def test_every_canary_mail_has_the_visible_footer(self) -> None:
         for mail, record in zip(canary.build_canary_mails(42), canary.markers()):

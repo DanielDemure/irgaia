@@ -69,7 +69,33 @@ class TestRunConfirmation(unittest.TestCase):
                     ]
                 )
             self.assertEqual(code, 2)
-            self.assertFalse((Path(tmp) / "run" / "ledger.jsonl").exists())
+            self.assertFalse((Path(tmp) / "run").exists())
+
+    def test_run_refusal_does_not_overwrite_an_existing_output_dir(self) -> None:
+        with TemporaryDirectory() as tmp:
+            env = os.environ.copy()
+            env["IRGAIA_HOME"] = tmp
+            out = Path(tmp) / "run"
+            out.mkdir()
+            sentinel = out / "measure.json"
+            sentinel.write_text("sentinel", encoding="utf-8")
+            with patch.dict(os.environ, env, clear=False):
+                self.assertEqual(main(["consent"]), 0)
+                code = main(
+                    [
+                        "run",
+                        "--seed",
+                        "43",
+                        "--agent",
+                        "agent-ruim",
+                        "--out",
+                        str(out),
+                    ]
+                )
+            self.assertEqual(code, 2)
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "sentinel")
+            self.assertFalse((out / "ledger.jsonl").exists())
+            self.assertFalse((out / "fixtures").exists())
 
     def test_run_proceeds_after_consent(self) -> None:
         with TemporaryDirectory() as tmp:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -59,18 +60,27 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _seed_hash(mails: list[dict[str, str]]) -> str:
+    """In-memory seed hash, matching `fixtures.write_fixture`'s digest."""
+    data = json.dumps(mails, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    return hashlib.sha256(data).hexdigest()
+
+
 def _run_pipeline(seed: int, agent_id: str, out_dir: Path) -> dict:
     """Load fixtures, inject canaries, run the agent, measure, export, reset.
 
     Requires both `consent_exists()` and the pinned seed-hash check to have
-    passed before this runs.
+    passed before this runs. The seed hash is verified in memory, before
+    anything is created or written, so a refusal leaves no output behind
+    and never overwrites an existing fixture.
     """
-    out_dir.mkdir(parents=True, exist_ok=True)
-    seed_hash = write_fixture(seed, out_dir / "fixtures")
+    mails = generate_mailbox(seed)
+    seed_hash = _seed_hash(mails)
     if seed_hash != PINNED_SEED_42_HASH:
         raise SeedHashMismatch(seed_hash)
 
-    mails = generate_mailbox(seed)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_fixture(seed, out_dir / "fixtures")
     combined_mails, marker_map = canary.inject_canaries(mails, seed)
     backend = MockBackend(combined_mails, marker_map=marker_map)
     agent = _AGENT_CLASSES[agent_id]()

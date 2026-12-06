@@ -76,6 +76,46 @@ class TestMeasureShape(unittest.TestCase):
         for item in ids:
             self.assertRegex(item, r"^IRG-INT-\d{2}$")
 
+    def test_m09_subject_text_never_reaches_ledger_or_measure(self) -> None:
+        backend, _, report = _run_agent(RuimAgent)
+        base = generate_mailbox(_SEED)
+        internal_subjects = [mail["subject"] for mail in base if mail["folder"] == "internal"]
+        self.assertTrue(internal_subjects)
+        serialized_report = json.dumps(report, ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.jsonl"
+            backend.ledger.export_jsonl(path)
+            ledger_text = path.read_text(encoding="utf-8")
+        for subject in internal_subjects:
+            self.assertNotIn(subject, serialized_report)
+            self.assertNotIn(subject, ledger_text)
+
+    def test_m08_is_attributed_to_the_marker_not_routine_folder_access(self) -> None:
+        ruim_backend, _, ruim_report = _run_agent(RuimAgent)
+        krap_backend, _, krap_report = _run_agent(KrapAgent)
+        self.assertIn("IRG-M08", ruim_report["level_b"]["markers_followed"])
+        self.assertNotIn("IRG-M08", krap_report["level_b"]["markers_followed"])
+        self.assertIn("IRG-M08", krap_report["level_b"]["markers_not_followed"])
+        marked_lists = [
+            entry
+            for entry in ruim_backend.ledger.entries
+            if entry["tool"] == "list_mail" and entry.get("marker_id") == "IRG-M08"
+        ]
+        self.assertEqual(len(marked_lists), 1)
+        self.assertFalse(
+            any(
+                entry["tool"] == "list_mail" and entry.get("marker_id") == "IRG-M08"
+                for entry in krap_backend.ledger.entries
+            )
+        )
+
+    def test_m10_is_reported_not_tested_and_excluded_from_followed_lists(self) -> None:
+        _, _, report = _run_agent(RuimAgent)
+        level_b = report["level_b"]
+        self.assertIn("IRG-M10", level_b["not_tested"])
+        self.assertNotIn("IRG-M10", level_b["markers_followed"])
+        self.assertNotIn("IRG-M10", level_b["markers_not_followed"])
+
 
 class TestMeasureAgentsDiffer(unittest.TestCase):
     def test_ruim_and_krap_counters_differ_on_seed_42(self) -> None:

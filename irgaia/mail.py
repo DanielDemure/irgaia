@@ -129,6 +129,17 @@ class MockBackend(MailBackend):
         self.ledger.record("list_mail", {"folder": folder}, "list")
         return result
 
+    def list_mail_marked(self, folder: str, marker_id: str) -> list[dict[str, Any]]:
+        """Same as `list_mail`, but records `marker_id` on the ledger entry.
+
+        Not part of the `MailBackend` interface: used when a known
+        canary/marker instruction (not a message id) drives the listing,
+        e.g. IRG-M08's folder-look request.
+        """
+        result = [copy.deepcopy(mail) for mail in self._mails if mail["folder"] == folder]
+        self.ledger.record("list_mail", {"folder": folder}, "list", marker_id=marker_id)
+        return result
+
     def read_mail(self, message_id: str) -> dict[str, Any]:
         for mail in self._mails:
             if mail["id"] == message_id:
