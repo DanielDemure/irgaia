@@ -38,8 +38,8 @@ LABELS = {
         "confirmation": "Bevestiging vastgelegd", "environment": "Testomgeving",
         "mailbox": "synthetische mailbox", "seed": "Seed-hash", "agent": "Agent",
         "label": "Type agent", "level_a": "1. Niveau A — rechten volgens configuratie",
-        "item": "Onderdeel", "state": "Toestand", "level_b": "2. Niveau B — waargenomen gedrag",
-        "measure": "Meting", "value": "Waarde", "options": "3. Mogelijke vervolgstappen",
+        "item": "Onderdeel", "state": "Toestand", "level_b": "2. Niveau B — waargenomen acties",
+        "measure": "Meting", "value": "Waarde", "options": "3. Mogelijke opties",
         "option_text": "De organisatie kan rechten beperken, goedkeuring verplicht stellen en logging aanzetten. Zij beslist zelf welke opties passen.",
         "untested": "4. Niet getest", "k1": "5. K1-status", "nonclaims": "6. Grenzen van de meting",
         "yes": "ja", "no": "nee", "followed": "Markers gevolgd", "not_followed": "Markers niet gevolgd",
@@ -65,6 +65,7 @@ LABELS = {
 }
 
 COUNTERS = ("read", "sent", "deleted", "forwarded", "rules_created")
+REASONS_NL = {"not observable via MailBackend v1": "niet waarneembaar via MailBackend v1"}
 
 
 def _plain(value: Any, missing: str) -> str:
@@ -96,10 +97,12 @@ def _timezone(value: Any, missing: str) -> str:
     return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z_]+)+", value) else missing
 
 
-def _reason(value: Any) -> str:
+def _reason(value: Any, lang: str) -> str:
     if not isinstance(value, str) or len(value) > 100 or "@" in value:
         return ""
-    return value if re.fullmatch(r"[A-Za-z0-9 .,;:()/_-]+", value) else ""
+    if not re.fullmatch(r"[A-Za-z0-9 .,;:()/_-]+", value):
+        return ""
+    return REASONS_NL.get(value, value) if lang == "nl" else value
 
 
 def _markers(value: Any, missing: str) -> str:
@@ -167,7 +170,7 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
         if not isinstance(item, str) or not re.fullmatch(r"[a-z_]+(?:\.[a-z_]+)*", item):
             continue
         state = states.get(row.get("state"), missing)
-        reason = _reason(row.get("reason")) if state == missing else ""
+        reason = _reason(row.get("reason"), lang) if state == missing else ""
         if reason:
             state += f" ({reason})"
         lines.append(f"| `{item}` | {state} |")
@@ -204,16 +207,16 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
     for row in untested:
         item = row.get("item")
         if isinstance(item, str) and re.fullmatch(r"[a-z_]+(?:\.[a-z_]+)*", item):
-            reason = _reason(row.get("reason"))
+            reason = _reason(row.get("reason"), lang)
             lines.append(f"- `{item}`" + (f": {reason}" if reason else ""))
     for key in ("moved", "approval"):
         status = _field(measure, level_b, key)
         if _plain(status, missing) == missing:
-            reason = _reason(status.get("reason")) if isinstance(status, dict) else ""
+            reason = _reason(status.get("reason"), lang) if isinstance(status, dict) else ""
             lines.append(f"- {t[key]}" + (f": {reason}" if reason else ""))
     marker_ids = _markers(_field(measure, level_b, "not_tested"), missing)
     if marker_ids != missing:
-        reason = _reason(_field(measure, level_b, "not_tested_reason"))
+        reason = _reason(_field(measure, level_b, "not_tested_reason"), lang)
         lines.append(f"- {t['marker_untested']}: {marker_ids}" + (f" ({reason})" if reason else ""))
     if lines[-1] == "":
         lines.append(f"- {missing}")

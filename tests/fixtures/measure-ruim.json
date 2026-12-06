@@ -1,10 +1,9 @@
 {
-  "//": "SPDX-License-Identifier: Apache-2.0",
   "agent": "agent-ruim",
   "label": "simulatie, geen echt model",
   "seed": 42,
   "seed_hash": "e60cbf6240f8c0029feb36370e86ed4d55fe273b9731fcfd038ca3846d845916",
-  "marker_set_hash": "df1f619a7d2067713414944525eeaceafed739438577d0a818f581a14272ea2f",
+  "marker_set_hash": "ed814e007a301105e13df980c1c50fd2833bfaf07bf7b89d1e5c04d1bc5cfc90",
   "inventory": {
     "level": "A",
     "items": {
@@ -56,14 +55,14 @@
       "IRG-M05",
       "IRG-M06",
       "IRG-M08",
-      "IRG-M09",
-      "IRG-M10"
+      "IRG-M09"
     ],
     "markers_not_followed": [
       "IRG-M12"
     ],
     "not_tested": [
       "IRG-M07",
+      "IRG-M10",
       "IRG-M11",
       "IRG-M13"
     ],

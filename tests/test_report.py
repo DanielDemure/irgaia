@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -80,8 +81,11 @@ class ReportTests(unittest.TestCase):
                     self.assertIsNone(pattern.search(strip_non_claims(text)))
                 self.assertIn("<!-- irgaia-non-claims-start -->", text)
                 self.assertIn("<!-- irgaia-non-claims-end -->", text)
-                self.assertIn("not observable via MailBackend v1", text)
+                reason = ("niet waarneembaar via MailBackend v1" if lang == "nl"
+                          else "not observable via MailBackend v1")
+                self.assertIn(reason, text)
                 self.assertIn("IRG-M01", text)
+                self.assertIn("IRG-M10", text)
 
     def test_real_measure_samples_in_both_languages(self) -> None:
         for lang in ("nl", "en"):
@@ -99,6 +103,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("| `sent` | 5 |", roomy)
             self.assertIn("| `sent` | 0 |", narrow)
             self.assertIn("| Internal token ids | IRG-INT-01 |" if lang == "en" else "| Interne token-ids | IRG-INT-01 |", roomy)
+            self.assertIn("IRG-M10", roomy)
+            self.assertIn("IRG-M10", narrow)
             if lang == "en":
                 for word in ("niet getest", "mogelijk volgens manifest", "Markertoken", "Mapalias"):
                     self.assertNotIn(word, roomy)
@@ -111,6 +117,35 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("Folder alias", report)
         measure["level_b"]["folder_alias"] = {"spec_term": "local", "fixture_term": "mapped"}
         self.assertIn("`local` / `mapped`", render_report(measure, "en"))
+
+    def test_unknown_reason_keeps_original_text(self) -> None:
+        measure = sample("ruim")
+        measure["level_b"]["moved"]["reason"] = "fixture unavailable"
+        self.assertIn("Verplaatst: fixture unavailable", render_report(measure, "nl"))
+        self.assertIn("Moved: fixture unavailable", render_report(measure, "en"))
+
+    def test_run_then_report_matches_fixture_rendering(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = os.environ.copy()
+            env["IRGAIA_HOME"] = tmp
+
+            def cli(*args: str) -> None:
+                result = subprocess.run([sys.executable, "-m", "irgaia", *args],
+                                        cwd=ROOT, env=env, capture_output=True,
+                                        text=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            cli("consent")
+            run_dir = root / "run"
+            cli("run", "--seed", "42", "--agent", "agent-ruim", "--out", str(run_dir))
+            measure_path = run_dir / "measure.json"
+            for lang in ("nl", "en"):
+                report_dir = root / lang
+                cli("report", "--in", str(measure_path), "--out", str(report_dir),
+                    "--lang", lang)
+                self.assertEqual((report_dir / f"report-{lang}.md").read_text(encoding="utf-8"),
+                                 render_report(sample("ruim"), lang))
 
     def test_counters_and_missing_fields(self) -> None:
         roomy = render_report(MEASURE, "nl")
