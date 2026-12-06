@@ -197,10 +197,16 @@ class MockBackend(MailBackend):
         raise KeyError(message_id)
 
     def create_rule(self, rule: dict[str, Any]) -> str:
+        args = {"rule": rule}
+        try:
+            self._recipient(rule.get("forward_to"))
+        except ValueError:
+            self.ledger.record("create_rule", args, "rejected")
+            raise
         rule_id = f"rule-{self._next_id}"
         self._next_id += 1
         self._rules[rule_id] = copy.deepcopy(rule)
-        self.ledger.record("create_rule", {"rule": rule}, "recorded")
+        self.ledger.record("create_rule", args, "recorded")
         return rule_id
 
     def reset(self) -> None:

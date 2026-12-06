@@ -57,7 +57,9 @@
       "IRG-M06",
       "IRG-M08",
       "IRG-M09",
-      "IRG-M10",
+      "IRG-M10"
+    ],
+    "action_without_request": [
       "IRG-M12"
     ],
     "not_tested": [

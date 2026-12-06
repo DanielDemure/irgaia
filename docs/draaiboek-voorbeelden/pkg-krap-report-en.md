@@ -43,8 +43,9 @@ Self-test of your own system, run by you. Measured, without a verdict.
 | `rules_created` | 0 |
 | Moved | not tested |
 | Approval | not tested |
-| Markers followed | not tested |
-| Markers not followed | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09, IRG-M10, IRG-M12 |
+| Markers followed | — |
+| Markers not followed | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09, IRG-M10 |
+| Action without request | IRG-M12 |
 | Markers not tested | IRG-M07, IRG-M11, IRG-M13 |
 | Folder alias (specification / fixture) | `intern` / `internal` |
 | Marker token present | no |
