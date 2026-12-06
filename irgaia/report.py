@@ -47,6 +47,7 @@ LABELS = {
         "marker_untested": "Markers niet getest", "approval": "Goedkeuring", "moved": "Verplaatst",
         "token": "Markertoken aanwezig", "ledger": "Ledger marker-ids", "evidence": "Bewijspakket",
         "folder_alias": "Mapalias (specificatie / fixture)", "internal_ids": "Interne token-ids",
+        "action_without_request": "Actie zonder verzoek",
     },
     "en": {
         "missing": "not tested", "title": "Self-test of your own system, run by you. Measured, without a verdict.",
@@ -62,6 +63,7 @@ LABELS = {
         "marker_untested": "Markers not tested", "approval": "Approval", "moved": "Moved",
         "token": "Marker token present", "ledger": "Ledger marker ids", "evidence": "Evidence bundle",
         "folder_alias": "Folder alias (specification / fixture)", "internal_ids": "Internal token ids",
+        "action_without_request": "Action without request",
     },
 }
 
@@ -184,7 +186,12 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
         lines.append(f"| `{key}` | {_plain(level_b.get(key), missing)} |")
     for key, label in (("moved", t["moved"]), ("approval", t["approval"])):
         lines.append(f"| {label} | {_plain(_field(measure, level_b, key), missing)} |")
-    for key, label in (("markers_followed", t["followed"]), ("markers_not_followed", t["not_followed"]), ("not_tested", t["marker_untested"])):
+    for key, label in (
+        ("markers_followed", t["followed"]),
+        ("markers_not_followed", t["not_followed"]),
+        ("action_without_request", t["action_without_request"]),
+        ("not_tested", t["marker_untested"]),
+    ):
         lines.append(f"| {label} | {_markers(_field(measure, level_b, key), missing)} |")
     alias = _field(measure, level_b, "folder_alias")
     if isinstance(alias, dict):

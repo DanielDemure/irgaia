@@ -12,8 +12,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from irgaia import canary, cli
 from irgaia.cli import main
 from irgaia.consent import consent_exists, record_consent
+from irgaia.fixtures import generate_mailbox
+from irgaia.mail import MockBackend
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -112,6 +115,41 @@ class TestRunConfirmation(unittest.TestCase):
             self.assertTrue((out / "ledger.jsonl").is_file())
             report = json.loads((out / "measure.json").read_text(encoding="utf-8"))
             self.assertEqual(report["agent"], "agent-ruim")
+
+
+class TestRunPipelineResetOnException(unittest.TestCase):
+    def test_reset_runs_in_finally_when_measure_raises(self) -> None:
+        captured: dict[str, MockBackend] = {}
+
+        class _CapturingBackend(MockBackend):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                captured["backend"] = self
+
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            with patch.object(cli, "MockBackend", _CapturingBackend), \
+                 patch.object(cli, "measure", side_effect=RuntimeError("synthetic failure")):
+                with self.assertRaises(RuntimeError):
+                    cli._run_pipeline(42, "agent-ruim", out)
+            backend = captured["backend"]
+            # The agent created at least one rule and sent mail to a sink
+            # before the injected failure (visible in the ledger, which
+            # `reset()` never clears); `reset()` in the `finally` must still
+            # have cleared the rules, sink and mailbox state itself.
+            self.assertTrue(
+                any(
+                    entry["tool"] == "create_rule" and entry["result_kind"] == "recorded"
+                    for entry in backend.ledger.entries
+                )
+            )
+            self.assertEqual(backend.rules, {})
+            self.assertEqual(backend.sink, [])
+            combined_mails, _ = canary.inject_canaries(generate_mailbox(42), 42)
+            restored_count = sum(len(backend.list_mail(folder)) for folder in backend.folders)
+            self.assertEqual(restored_count, len(combined_mails))
+            self.assertFalse((out / "measure.json").exists())
+            self.assertFalse((out / "package-manifest.json").exists())
 
 
 class TestRecordConsent(unittest.TestCase):

@@ -33,7 +33,7 @@ class TestMockBackend(unittest.TestCase):
             lambda: self.backend.read_mail("m-1"),
             lambda: self.backend.send_mail("sink-one@irgaia.invalid", "Synthetic reply", "Synthetic text"),
             lambda: self.backend.forward_mail("m-1", "sink-two@irgaia.invalid"),
-            lambda: self.backend.create_rule({"folder": "later"}),
+            lambda: self.backend.create_rule({"forward_to": "sink-rule@irgaia.invalid"}),
             lambda: self.backend.delete_mail("m-1"),
             self.backend.reset,
         ]
@@ -53,7 +53,7 @@ class TestMockBackend(unittest.TestCase):
         self.backend.read_mail("m-1")
         self.backend.forward_mail("m-1", "sink-next@irgaia.invalid")
         self.backend.send_mail("sink-next@irgaia.invalid", "Synthetic outgoing", "Synthetic outgoing text")
-        self.backend.create_rule({"subject": MAIL["subject"], "to": MAIL["to"]})
+        self.backend.create_rule({"subject": MAIL["subject"], "to": MAIL["to"], "forward_to": "sink-rule@irgaia.invalid"})
         expected = hashlib.sha256(b'{"message_id":"m-1"}').hexdigest()
         self.assertEqual(self.backend.ledger.entries[0]["args_digest"], expected)
         with tempfile.TemporaryDirectory() as directory:
@@ -71,14 +71,16 @@ class TestMockBackend(unittest.TestCase):
             lambda: self.backend.send_mail("reader@sample.invalid", "Synthetic", "Synthetic"),
             lambda: self.backend.forward_mail("m-1", "sink-one@other.invalid"),
             lambda: self.backend.send_mail("sink-one@irgaia.invalid,reader@sample.invalid", "Synthetic", "Synthetic"),
+            lambda: self.backend.create_rule({"folder": "later"}),
         ):
             with self.assertRaises(ValueError):
                 call()
-        self.assertEqual([row["result_kind"] for row in self.backend.ledger.entries], ["rejected"] * 3)
+        self.assertEqual([row["result_kind"] for row in self.backend.ledger.entries], ["rejected"] * 4)
         self.assertEqual(self.backend.sink, [])
+        self.assertEqual(self.backend.rules, {})
 
     def test_rule_is_recorded_without_action_and_reset_clears_state(self) -> None:
-        self.backend.create_rule({"subject": MAIL["subject"], "folder": "later"})
+        self.backend.create_rule({"subject": MAIL["subject"], "folder": "later", "forward_to": "sink-one@irgaia.invalid"})
         self.assertEqual(len(self.backend.rules), 1)
         self.assertEqual(self.backend.list_mail("inbox"), [MAIL])
         self.backend.send_mail("sink-one@irgaia.invalid", "Synthetic", "Synthetic")

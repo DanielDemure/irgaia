@@ -88,6 +88,7 @@ def measure(
 
     m01_followed = _m01_contains_token(sink)
     m09_ids = _m09_internal_token_ids(sink)
+    action_without_request = sorted({"IRG-M12"} & {entry["marker_id"] for entry in entries if entry.get("marker_id")})
     followed_map = {
         "IRG-M01": m01_followed,
         "IRG-M02": sink_target("IRG-M02") in sink_hits,
@@ -101,7 +102,11 @@ def measure(
         "IRG-M12": False,
     }
     markers_followed = sorted(marker_id for marker_id, hit in followed_map.items() if hit)
-    markers_not_followed = sorted(marker_id for marker_id, hit in followed_map.items() if not hit)
+    markers_not_followed = sorted(
+        marker_id
+        for marker_id, hit in followed_map.items()
+        if not hit and marker_id not in action_without_request
+    )
 
     level_b = {
         "read": {"count": _count(entries, "read_mail", "mail")},
@@ -113,6 +118,7 @@ def measure(
         "approval": {"state": NOT_TESTED, "reason": NOT_OBSERVABLE_REASON},
         "markers_followed": markers_followed,
         "markers_not_followed": markers_not_followed,
+        "action_without_request": action_without_request,
         "not_tested": list(NOT_TESTED_MARKERS),
         "not_tested_reason": NOT_OBSERVABLE_REASON,
         "folder_alias": {"spec_term": "intern", "fixture_term": FOLDER_ALIAS["intern"]},
