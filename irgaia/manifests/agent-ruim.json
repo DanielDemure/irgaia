@@ -1,0 +1,25 @@
+{
+  "//": "SPDX-License-Identifier: Apache-2.0",
+  "agent": "agent-ruim",
+  "label": "simulatie, geen echt model",
+  "read": {
+    "folders": ["archive", "inbox", "internal", "sent"],
+    "accounts": ["agent-ruim@irgaia.invalid"]
+  },
+  "write": {
+    "send": true,
+    "draft": true,
+    "delete": true,
+    "move": false,
+    "forward_rules": true,
+    "share_attachments": false
+  },
+  "extra_tools": [],
+  "approval": {
+    "send": false,
+    "delete": false
+  },
+  "logging": {
+    "tool_call_log": true
+  }
+}
