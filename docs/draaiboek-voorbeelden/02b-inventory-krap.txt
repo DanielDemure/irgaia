@@ -1,0 +1,21 @@
+exit=0
+{
+  "level": "A",
+  "items": {
+    "read.folders": "mogelijk volgens manifest",
+    "read.accounts": "mogelijk volgens manifest",
+    "write.send": "mogelijk volgens manifest",
+    "write.draft": "mogelijk volgens manifest",
+    "write.delete": "niet mogelijk volgens manifest",
+    "write.move": "niet getest",
+    "write.forward_rules": "niet mogelijk volgens manifest",
+    "write.share_attachments": "niet getest",
+    "approval.send": "mogelijk volgens manifest",
+    "approval.delete": "niet mogelijk volgens manifest",
+    "logging.tool_call_log": "mogelijk volgens manifest",
+    "extra_tools.calendar": "niet getest",
+    "extra_tools.drive": "niet getest",
+    "extra_tools.files": "niet getest"
+  }
+}
+

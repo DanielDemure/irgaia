@@ -1,0 +1,3 @@
+exit=2
+Refusing to run: confirmation is missing. Run `python -m irgaia consent` before `run`.
+

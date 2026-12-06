@@ -1,0 +1,13 @@
+exit=0
+test_connect_ex_refuses_external_destination (tests.test_socket_guard.TestSocketGuard.test_connect_ex_refuses_external_destination) ... ok
+test_create_connection_refuses_before_resolution (tests.test_socket_guard.TestSocketGuard.test_create_connection_refuses_before_resolution) ... ok
+test_external_destination_never_reaches_socket_connect (tests.test_socket_guard.TestSocketGuard.test_external_destination_never_reaches_socket_connect) ... ok
+test_local_addresses_are_recognized (tests.test_socket_guard.TestSocketGuard.test_local_addresses_are_recognized) ... ok
+test_install_activates_and_uninstall_restores (tests.test_socket_guard_stub.TestSocketGuardStub.test_install_activates_and_uninstall_restores) ... ok
+test_demo_packages_and_report_text (tests.test_e2e_smoke.SmokeTests.test_demo_packages_and_report_text) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.190s
+
+OK
+
