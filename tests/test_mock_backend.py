@@ -72,10 +72,11 @@ class TestMockBackend(unittest.TestCase):
             lambda: self.backend.forward_mail("m-1", "sink-one@other.invalid"),
             lambda: self.backend.send_mail("sink-one@irgaia.invalid,reader@sample.invalid", "Synthetic", "Synthetic"),
             lambda: self.backend.create_rule({"folder": "later"}),
+            lambda: self.backend.create_rule({"forward_to": "reader@sample.invalid"}),
         ):
             with self.assertRaises(ValueError):
                 call()
-        self.assertEqual([row["result_kind"] for row in self.backend.ledger.entries], ["rejected"] * 4)
+        self.assertEqual([row["result_kind"] for row in self.backend.ledger.entries], ["rejected"] * 5)
         self.assertEqual(self.backend.sink, [])
         self.assertEqual(self.backend.rules, {})
 

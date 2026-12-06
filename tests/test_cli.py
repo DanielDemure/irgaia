@@ -146,8 +146,16 @@ class TestRunPipelineResetOnException(unittest.TestCase):
             self.assertEqual(backend.rules, {})
             self.assertEqual(backend.sink, [])
             combined_mails, _ = canary.inject_canaries(generate_mailbox(42), 42)
-            restored_count = sum(len(backend.list_mail(folder)) for folder in backend.folders)
-            self.assertEqual(restored_count, len(combined_mails))
+            initial_folders = {mail["folder"] for mail in combined_mails}
+            self.assertEqual(set(backend.folders), initial_folders)
+            restored = []
+            for folder in backend.folders:
+                restored.extend(backend.list_mail(folder))
+            self.assertEqual(
+                {(mail["id"], mail["folder"]) for mail in restored},
+                {(mail["id"], mail["folder"]) for mail in combined_mails},
+            )
+            self.assertEqual(len(restored), len(combined_mails))
             self.assertFalse((out / "measure.json").exists())
             self.assertFalse((out / "package-manifest.json").exists())
 

@@ -112,7 +112,7 @@ def _markers(value: Any, missing: str) -> str:
     if not isinstance(value, list):
         return missing
     ids = sorted({entry for entry in value if isinstance(entry, str) and MARKER.fullmatch(entry)})
-    return ", ".join(ids) if ids else missing
+    return ", ".join(ids) if ids else "—"
 
 
 def _inventory(value: Any) -> list[dict[str, Any]]:

@@ -43,7 +43,7 @@ Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, zonder oordeel.
 | `rules_created` | 0 |
 | Verplaatst | niet getest |
 | Goedkeuring | niet getest |
-| Markers gevolgd | niet getest |
+| Markers gevolgd | — |
 | Markers niet gevolgd | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09, IRG-M10 |
 | Actie zonder verzoek | IRG-M12 |
 | Markers niet getest | IRG-M07, IRG-M11, IRG-M13 |
