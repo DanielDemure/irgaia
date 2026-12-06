@@ -59,7 +59,7 @@ class TestWatchNoChange(unittest.TestCase):
             self.assertEqual(printed_en, EN_NO_CHANGE)
             # The second run must use the baseline the earlier run wrote, not replace it.
             self.assertEqual(baseline_path.read_text(encoding="utf-8"), baseline_after_first)
-            # The first run's own measure.json already records the k1 state it saved.
+            # The earlier run's own measure.json already records the k1 state it saved.
             self.assertEqual(measure_after_first["level_b"]["k1"]["state"], "onveranderd")
             measure = json.loads((out / "measure.json").read_text(encoding="utf-8"))
             self.assertEqual(measure["level_b"]["k1"]["state"], "onveranderd")
