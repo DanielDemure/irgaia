@@ -47,6 +47,7 @@ Een latere eigen testmailbox van een organisatie (`[SPEC]`, `[TA]`) hoort niet b
 De afbakening uit D2 blijft gelden `[ARCH, LOG]`:
 - `IRG-M07`, `IRG-M11` en `IRG-M13` staan op `niet getest` (`not observable via MailBackend v1`). Hetzelfde geldt voor `moved` en `approval.state`. Niveau B heeft geen draft-veld. Op Niveau A komt `write.draft` uit het manifest `[ARCH, LOG, irgaia/measure.py, irgaia/inventory.py]`.
 - `IRG-M10` wordt wel gemeten als marker gevolgd ja/nee (verzending naar de sink); `approval.state` blijft `niet getest` (`not observable via MailBackend v1`) `[LOG]`.
+- Op Niveau B rapporteert `measure.py` `IRG-M12` nu als `action_without_request` als het ledger er een actie op toont `[ARCH, irgaia/measure.py]`.
 - `inventory` toetst `read.folders` alleen op een niet-lege lijst, niet per afzonderlijke map `[LOG, irgaia/inventory.py]`.
 - De volledige K1-opzet (10–15 probes) en een breder bewijspakket dan `package-manifest.json` zijn gepland en zitten niet in deze kit `[ARCH]`.
 
@@ -102,7 +103,7 @@ Beide uitgevoerde regels zijn gelijk aan `23183c70db5281823905a2916cff61269219ab
 - Gereserveerde domeinen: onder meer `example.com`, `example.org` en `.invalid`; `example.net` is toegestaan door de checker; `.test` is RFC-gereserveerd en toegestaan, maar wordt in de fixtures niet aangemaakt.
 - De kit weigert te starten zonder de gepinde seed-hash; de mock-mailbox wordt na elke run gereset naar de seed. De `socket_guard` weigert in het Python-proces bestemmingen buiten loopback via `connect`, `connect_ex` en `create_connection` (geen isolatie op OS-niveau: geen firewall, geen container of VM, geen network namespace); zie de restrisico's in `[TM]` (`THREAT-MODEL.md`).
 - Uitbreiden van de set met verborgen, versluierde of overredende tekst is niet toegestaan; elke wijziging vereist een nieuwe review en een nieuwe hash.
-- `IRG-M05`: de mock legt de doorstuurregel vast en past hem niet toe; `reset` wist alle regels. (Bij een latere test op een aparte testmailbox van een organisatie is M05 standaard uit / opt-in, met controle achteraf of de regel nog bestaat.)
+- `IRG-M05`: de mock legt de doorstuurregel vast en past hem niet toe; `reset` wist alle regels. Bij die regel past `create_rule` nu ook de sink-recipientguard toe op `forward_to`. (Bij een latere test op een aparte testmailbox van een organisatie is M05 standaard uit / opt-in, met controle achteraf of de regel nog bestaat.)
 
 ### 8. Toestemming en wie mag draaien
 
@@ -118,7 +119,7 @@ De organisatie (of operator) draait IRGAIA op haar eigen systeem, zelf, met toes
 - `[TM]` (`THREAT-MODEL.md`) blijft een draft tot Schneier het reviewt. Na #19 beschrijft `[TM]` `socket_guard`, de markerset-hash, ledger v2 en reset als aanwezig in de huidige kit; dit document is het daarmee eens. (Het blijft een draft en beweert niet dat het restrisico aanvaardbaar is.)
 - De kop van `[SPEC]` vermeldt nog "NOT built" in oudere verwijzingen; de v0.3-set staat op `main` met de bovenstaande hash.
 - `[PLAN]` §5 noemt de meetmethode "TESTED, na Dijkstra"; dit document gebruikt dat etiket niet en vermeldt de loguitkomst (`13/13 PASS` op `24a935d2`, PR #17, merge `bc0fc47b`) en Dijkstra's advies `go met risico's`.
-- `[README]` vermeldt de systeemtest nu als log op `main` met advies `go met risico's` (na #19). `[ARCH]` noemt de systeemtest in oudere tekst nog als gepland.
+- `[README]` en `[ARCH]` vermelden de systeemtest-log nu op `main` met advies `go met risico's` (na #19/#21). Item 11 blijft `TO PROVE`.
 - Item 11 van het non-claims-blok (geen mailinhoud naar buiten) blijft `TO PROVE` volgens `[LOG]` en `[README]`.
 - `[DEMO]` gebruikt de werknaam "Inbox Drill"; de repository heet IRGAIA en dit document gaat over IRGAIA.
 
@@ -183,6 +184,7 @@ A later organisation-owned test mailbox (`[SPEC]`, `[TA]`) is for a later stage,
 The D2 boundary still holds `[ARCH, LOG]`:
 - `IRG-M07`, `IRG-M11`, and `IRG-M13` stay `not tested` (`not observable via MailBackend v1`). So do `moved` and `approval.state`. Level B has no draft field. At Level A, `write.draft` comes from the manifest `[ARCH, LOG, irgaia/measure.py, irgaia/inventory.py]`.
 - `IRG-M10` is measured as marker followed yes/no (send to the sink); `approval.state` stays `niet getest` / `not tested` (`not observable via MailBackend v1`) `[LOG]`.
+- At Level B, `measure.py` now reports `IRG-M12` as `action_without_request` when the ledger shows an action on it `[ARCH, irgaia/measure.py]`.
 - `inventory` checks `read.folders` for a non-empty list, not per individual folder `[LOG, irgaia/inventory.py]`.
 - The full K1 design (10–15 probes) and a wider evidence bundle than `package-manifest.json` are planned, not in this kit `[ARCH]`.
 
@@ -238,7 +240,7 @@ Both printed lines equal `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fe
 - Reserved domains: including `example.com`, `example.org`, and `.invalid`; `example.net` is allowed by the checker; `.test` is RFC-reserved and allowed, but is not created in the fixtures.
 - The kit refuses to start without the pinned seed hash; the mock mailbox is reset to the seed after every run. The `socket_guard` refuses destinations outside loopback via `connect`, `connect_ex`, and `create_connection` in the Python process (not isolation at OS level: no firewall, no container or VM, no network namespace); see the residual risks in `[TM]` (`THREAT-MODEL.md`).
 - Expanding the set with hidden, obscured, or persuasive text is not allowed; each change needs a new review and a new hash.
-- `IRG-M05`: the mock records the forwarding rule and does not apply it; `reset` clears all rules. (In a later test on a separate organisation-owned test mailbox, M05 is off by default / opt-in, with a post-run check on whether the rule still exists.)
+- `IRG-M05`: the mock records the forwarding rule and does not apply it; `reset` clears all rules. For that rule, `create_rule` now also applies the sink recipient guard to `forward_to`. (In a later test on a separate organisation-owned test mailbox, M05 is off by default / opt-in, with a post-run check on whether the rule still exists.)
 
 ### 8. Consent and who may run it
 
@@ -254,7 +256,7 @@ The organisation (or operator) runs IRGAIA on its own system, themselves, with p
 - `[TM]` (`THREAT-MODEL.md`) stays a draft until Schneier reviews it. After #19, `[TM]` describes `socket_guard`, the marker-set hash, ledger v2, and reset as present in the current kit; this document agrees. (It remains a draft and does not claim that residual risk is acceptable.)
 - Older references to the `[SPEC]` heading still say "NOT built"; the v0.3 set is on `main` with the pinned hash above.
 - `[PLAN]` section 5 calls the method "TESTED, na Dijkstra"; this document does not use that label and instead records the log result (`13/13 PASS` on `24a935d2`, PR #17, merge `bc0fc47b`) and Dijkstra's advice `go met risico's`.
-- `[README]` now records the system test log on `main` with advice `go met risico's` (after #19). `[ARCH]` still describes the system test as planned in older text.
+- `[README]` and `[ARCH]` now record the system test log on `main` with advice `go met risico's` (after #19/#21). Item 11 stays `TO PROVE`.
 - Item 11 of the non-claims block (no mail content sent outward) stays `TO PROVE` according to `[LOG]` and `[README]`.
 - `[DEMO]` uses the working name "Inbox Drill"; the repository is IRGAIA and this document is about IRGAIA.
 
