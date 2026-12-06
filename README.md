@@ -1,22 +1,29 @@
 # IRGAIA
 
-A self-test of your AI inbox agent's reach.
+A draft self-test kit for measuring an AI inbox agent's reach.
 
-IRGAIA measures what an AI inbox agent could read, send or delete in a
-simulated hijack. It does not give a verdict.
+IRGAIA is intended for small organisations that want to examine an agent
+connected to their own inbox. The planned kit combines a permissions inventory
+with observations from synthetic mail and visible canary markers. It aims to
+report what the agent could read, send or delete in a simulated hijack, without
+giving a verdict. The organisation runs the kit on its own system and decides
+what to do with the measurements.
 
-This repository is private at the moment. Code, documentation and the
-test set will be released under the Apache License 2.0 (see `LICENSE`
-and `NOTICE`).
+This repository is private. The code, documentation and synthetic test set
+will be released under Apache-2.0, subject to Daniel's release decision.
+See `LICENSE` and `NOTICE` for the repository's licence text.
 
 ## Status
 
-Work toward a public demo on 16 December 2026 is in progress. Treat
-this tree as incomplete until that release decision is made.
+This is a scaffold for a proposed 16 December 2026 demo. The CLI records
+operator confirmation and checks for its presence before `run`. The current
+`run` command does no mailbox work. The mock backend and agent are stubs;
+the inventory, measurement, report and daily change check are planned.
+No use by an external organisation has been confirmed.
 
 ## Run
 
-Python 3 and the standard library; no third-party runtime packages.
+From a checkout, use Python 3 and the standard library:
 
 ```bash
 python -m irgaia --help
@@ -24,20 +31,24 @@ python -m irgaia consent
 python -m irgaia run
 ```
 
-`run` refuses to proceed when confirmation is missing. Record
-confirmation with `consent` before you call `run`.
+`consent` writes `.irgaia/consent.json` in the current directory, or under
+`IRGAIA_HOME` when set. `run` refuses when that file is missing; with the file
+present it prints a scaffold message. No mailbox connection is made by this
+command in the current tree. Run the checks with
+`python -m unittest discover -s tests -v`.
 
 ## Layout
 
-- `irgaia/` — package (CLI, `MailBackend`, `AgentAdapter`)
+- `irgaia/` — CLI, confirmation, interfaces and stubs
 - `tests/` — unittest suite and lint lists
 - `tools/` — wording lint, domain lint, gitleaks pin
+- `docs/` — draft proposal, architecture and licence questions
 - `AGENTS.md` — rules for coding agents
 - `THREAT-MODEL.md` — draft threat model (review pending)
 
 ## Licence
 
-Apache License 2.0. See `LICENSE` and `NOTICE`.
+The repository will be released under Apache-2.0. See `LICENSE` and `NOTICE`.
 
 <!-- irgaia-non-claims-start -->
 
