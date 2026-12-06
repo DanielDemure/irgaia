@@ -18,6 +18,7 @@ from irgaia.inventory import inventory, inventory_from_path
 from irgaia.mail import MockBackend
 from irgaia.measure import measure
 from irgaia.report import report_from_path
+from irgaia.verify import verify_package, write_package_manifest
 
 # Hash of the seed-42 fixture mailbox produced by `irgaia.fixtures.write_fixture`
 # on the current, frozen fixture generator. `run` refuses to start on any
@@ -75,6 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--in", dest="input_path", required=True)
     report.add_argument("--out", required=True)
     report.add_argument("--lang", choices=("nl", "en"), required=True)
+    verify = sub.add_parser("verify", help="Compare package files with recorded digests.")
+    verify.add_argument("--package", required=True)
     return parser
 
 
@@ -122,6 +125,7 @@ def _run_pipeline(seed: int, agent_id: str, out_dir: Path, *, manifest: dict | N
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     backend.reset()
+    write_package_manifest(out_dir)
     return report
 
 
@@ -217,5 +221,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         print(path)
         return 0
+    if args.command == "verify":
+        try:
+            differences = verify_package(args.package)
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            print(f"Cannot verify package: {exc}", file=sys.stderr)
+            return 2
+        for difference in differences:
+            print(difference, file=sys.stderr)
+        return 2 if differences else 0
     parser.print_help()
     return 1
