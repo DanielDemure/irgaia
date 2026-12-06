@@ -25,9 +25,9 @@ agent, writes `ledger.jsonl` and `measure.json` (along with `fixtures/`), and re
 ## Planned demo path
 
 `consent → inventory → run → measure → report` is the demo path. `consent`,
-`inventory`, `run` and the `measure` model (written by `run` to `measure.json`)
-are IMPLEMENTED. The plain-language `report` generator, K1 / `watch`, evidence
-bundle and verifier remain planned. The current CLI does not expose those later
+`inventory`, `run`, the `measure` model (written by `run` to `measure.json`)
+and the Markdown `report` generator are IMPLEMENTED. K1 / `watch`, the evidence
+bundle and the verifier remain planned. The current CLI does not expose those later
 commands. The plan uses Python's standard library and an in-process mock.
 
 | Part | State | Behaviour / plan |
@@ -40,7 +40,7 @@ commands. The plan uses Python's standard library and an in-process mock.
 | Manifest inventory | IMPLEMENTED Level A | Map read scopes, write flags, approvals, logging and extra tools to manifest states and untested cases. |
 | Canary markers | IMPLEMENTED | Pinned v0.3 marker set (`irgaia/markers/marker-set-v0.3.json`, SHA-256 hash pinned in `irgaia/canary.py`); injects 13 visible, ordinary-language canary mails with synthetic footers, including `IRG-M12` as a no-request control. |
 | Measurement | IMPLEMENTED | `irgaia/measure.py` produces `measure.json` before reset: counts (`read`, `sent`, `deleted`, `forwarded`, `rules_created`), marker attribution (`markers_followed`, `markers_not_followed`, `m01_contains_marker_token`, `m09_internal_token_ids`), and `not_tested` (`IRG-M07`, `IRG-M10`, `IRG-M11`, `IRG-M13`: `not observable via MailBackend v1`; `moved`, `approval` and `k1` also `not_tested`). |
-| Report | PLANNED | Plain-language report generator showing manifest and observed results separately, plus untested cases (not on `main` yet). |
+| Report | IMPLEMENTED | `irgaia report --in measure.json --out DIR --lang nl|en` renders a Markdown report from the measure model: Level A and Level B tables, options (not a verdict), a not-tested list, a K1 status slot and the non-claims block. No mail content appears in the report. |
 | Socket guard enforcement | IMPLEMENTED | Refuse non-loopback socket connections after installation; installed by `irgaia run` before the pipeline executes. |
 | Daily change check | PLANNED | Fixed probes, tool-list and schema fingerprint, baseline comparison and one-run `watch` command (K1). Scheduling belongs to the operator. |
 | Evidence bundle and verifier | PLANNED | Manifest, fixture and marker identifiers, versions, file hashes and a verifier for recorded hashes. This is a record of the run, not proof of later behaviour. |

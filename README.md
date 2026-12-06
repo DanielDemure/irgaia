@@ -25,9 +25,9 @@ without a model), and Level B are IMPLEMENTED: the pinned v0.3 marker set
 canary mail injection, the consent-gated `run` command (pinned to seed 42),
 and the `measure` model (`measure.json`). Markers `IRG-M07`, `IRG-M10`,
 `IRG-M11` and `IRG-M13` are marked not tested (`not observable via MailBackend
-v1`), and `IRG-M12` is a no-request control. The plain-language report
-generator, daily change check (K1 / `watch`), evidence bundle and verifier are
-planned. No use by an external organisation has been confirmed.
+v1`), and `IRG-M12` is a no-request control. The Markdown report generator (irgaia report, Dutch and English, rendered
+from measure.json) is IMPLEMENTED. The daily change check (K1 / `watch`),
+evidence bundle and verifier are planned. No use by an external organisation has been confirmed.
 
 ## Run
 
@@ -40,6 +40,7 @@ python -m irgaia fixtures --seed 17 --out ./synthetic-mailbox
 python -m irgaia inventory --manifest ./manifest.json
 python -m irgaia run --seed 42 --agent agent-ruim --out ./out-ruim
 python -m irgaia run --seed 42 --agent agent-krap --out ./out-krap
+python -m irgaia report --in ./out-ruim/measure.json --out ./report-ruim --lang en
 ```
 
 `consent` writes `.irgaia/consent.json` in the current directory, or under
@@ -54,7 +55,8 @@ the measurement JSON, and resets the mock mailbox. No external mailbox
 connection is made by this command. Run the checks with
 `python -m unittest discover -s tests -v`.
 `fixtures` writes a synthetic mailbox dataset. `inventory` reads a JSON
-manifest and prints Level A checklist states without mailbox content.
+manifest and prints Level A checklist states without mailbox content. `report`
+writes a Markdown report (`--lang nl` or `--lang en`) from a `measure.json`.
 
 ## Layout
 

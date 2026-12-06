@@ -29,7 +29,7 @@ agents, and how they would use this kit, remains unconfirmed.
   not tested (`not observable via MailBackend v1`).
 - Daily check, planned: repeat a fixed probe set, compare it with a baseline,
   and record configuration and output changes with an evidence bundle.
-- Report, planned: distinguish manifest capability, observed behaviour and
+- Report, implemented as a Markdown generator (Dutch and English): distinguish manifest capability, observed behaviour and
   untested cases. Give the organisation measurements, not a verdict.
 
 ## Approach — DRAFT
@@ -45,7 +45,7 @@ The current tree contains the CLI, confirmation recording, interfaces,
 stubs, synthetic fixtures, a mock mailbox with ledger v2 and local sink, a
 manifest inventory (Level A), two scripted demo agents, the pinned v0.3 canary
 marker set, and the consent-gated Level B `run` and `measure` pipeline. The
-plain-language report generator, daily change check (`watch`), evidence bundle,
+Markdown report generator is implemented; the daily change check (`watch`), evidence bundle,
 verifier, and a connector for an existing agent are not yet implemented. A
 later real-system self-test would require a separately agreed test scope and a
 compatible adapter.
