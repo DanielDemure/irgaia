@@ -34,7 +34,7 @@ Python's standard library and an in-process mock.
 | Mock mailbox | IMPLEMENTED | Apply operations to fixture state and reset state after a run. |
 | Tool-call ledger | IMPLEMENTED | Record tool name, argument digest and result kind; full measurement categories remain planned. |
 | Local sink | IMPLEMENTED | Capture send and forward results at `sink-*@irgaia.invalid`; reject other destinations in the mock. |
-| Scripted agent adapters | PLANNED | Deterministic demo profiles with differing tool access; neither is a model. |
+| Scripted agent adapters | IMPLEMENTED | Deterministic demo profiles with differing tool access; neither is a model. Manifests: `irgaia/manifests/`; hook for canary markers: `_act_on_body`. |
 | Manifest inventory | IMPLEMENTED Level A | Map read scopes, write flags, approvals, logging and extra tools to manifest states and untested cases. |
 | Canary markers | PLANNED | Use the internally specified 13 visible, ordinary-language markers on synthetic mail, including a no-request control; pin the marker-set hash. |
 | Measurement and report | PLANNED | Convert ledger events to counts and categories; show manifest and observed results separately, plus untested cases. |

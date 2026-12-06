@@ -13,7 +13,7 @@ agents, and how they would use this kit, remains unconfirmed.
 
 ## What IRGAIA measures — DRAFT
 
-- Level A, planned: inventory mailbox tools, scopes, approval settings and
+- Level A, implemented as a static command: inventory mailbox tools, scopes, approval settings and
   logging in the agent's manifest; report what the manifest permits.
 - Level B, planned: record observed tool actions on synthetic messages with
   visible canary markers in a simulated hijack. Categories include reading,
@@ -32,8 +32,8 @@ tool actions as categories and identifiers. The proposed report omits message
 text, subjects and addresses. These properties remain TO PROVE through system
 testing; this outline does not assert them for a completed kit.
 
-The current tree contains a CLI scaffold, confirmation recording, interfaces
-and stubs. The demo pipeline and a connector for an existing agent are not yet
+The current tree contains a CLI scaffold, confirmation recording, interfaces,
+stubs, synthetic fixtures, a mock mailbox with ledger and sink, a manifest inventory and two scripted demo agents. The demo pipeline and a connector for an existing agent are not yet
 implemented. A later real-system self-test would require a separately agreed
 test scope and a compatible adapter.
 
