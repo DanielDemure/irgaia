@@ -75,7 +75,7 @@ end-to-end smoke test `tests/test_e2e_smoke.py`) with
 manifest and prints Level A checklist states without mailbox content. `report`
 writes a Markdown report (`--lang nl` or `--lang en`) from a `measure.json` and
 writes `package-manifest.json` in its output directory. `verify --package DIR`
-compares regular files in `DIR` against `package-manifest.json`, exits non-zero
+compares regular files in `DIR` (not symlinks, and not files under the directories `__pycache__`, `.irgaia`, `.git`, `.venv` and `venv`) against `package-manifest.json`, exits non-zero
 when differences are found, and names `changed:`, `missing:` or `extra:` files;
 it is a record of the run, not proof of later behaviour.
 `watch` runs the same pipeline once, under the same confirmation and
