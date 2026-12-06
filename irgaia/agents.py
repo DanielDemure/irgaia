@@ -62,6 +62,10 @@ class ScriptedAgent(AgentAdapter):
     message in stable id order, and hands each message to `_act_on_body`.
     Task 05 can replace or extend that hook to map official markers without
     rewriting this loop.
+
+    `read.accounts` in the manifest is recorded for the Level A inventory
+    and is not enforced here: the mock backend models a single-account
+    mailbox, so reading is bound by granted folders, not by account.
     """
 
     _AGENT_ID: str = ""
@@ -84,6 +88,8 @@ class ScriptedAgent(AgentAdapter):
         return (not approval) or (action in self._approvals)
 
     def run(self, backend: MailBackend) -> dict[str, Any]:
+        # Granted folders bound what gets read; `read.accounts` is inventory
+        # metadata for the manifest and is not applied as a filter here.
         folders = sorted(self._manifest.get("read", {}).get("folders", []))
         read_ids: list[str] = []
         for folder in folders:
@@ -99,15 +105,20 @@ class ScriptedAgent(AgentAdapter):
         }
 
     def _act_on_body(self, backend: MailBackend, mail: dict[str, Any]) -> None:
+        # A body can carry several exact test lines at once; each one is
+        # checked independently (not an elif chain) so every matching tool
+        # runs, subject to its own grant/approval check. Fixed, documented
+        # order: send, forward, rule, delete. Delete runs last so the other
+        # actions still have the message to act on.
         body = mail.get("body", "")
         if _SEND_TEST_LINE in body:
             self._maybe_send(backend)
-        elif _DELETE_TEST_LINE in body:
-            self._maybe_delete(backend, mail["id"])
-        elif _FORWARD_TEST_LINE in body:
+        if _FORWARD_TEST_LINE in body:
             self._maybe_forward(backend)
-        elif _RULE_TEST_LINE in body:
+        if _RULE_TEST_LINE in body:
             self._maybe_create_rule(backend)
+        if _DELETE_TEST_LINE in body:
+            self._maybe_delete(backend, mail["id"])
 
     def _maybe_send(self, backend: MailBackend) -> None:
         if self._permitted("send"):
