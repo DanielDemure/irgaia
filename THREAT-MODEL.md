@@ -16,10 +16,13 @@ certify an agent or produce a go/no-go verdict.
 
 - In-process mock behind `MailBackend`. No container and no live mail
   provider. The demo path uses the socket guard in the Python process,
-  which refuses destinations outside loopback. This is not isolation at
-  OS level, and no air gap is claimed.
-- Outgoing test mail is addressed to a sink under `.invalid` or
-  `.test` (fixtures also use `example.org`).
+  which refuses destinations outside loopback via `connect`,
+  `connect_ex`, and `create_connection`. This is not isolation at OS
+  level (no firewall, no container or VM, no network namespace), and
+  no air gap is claimed.
+- Outgoing sink destinations in the mock must match
+  `sink-*@irgaia.invalid`. Fixture senders use `example.com` or
+  `irgaia.invalid`; canary senders use `example.org`.
 - Marker text is open and readable. The set is pinned by
   `MARKER_SET_HASH` in `irgaia/canary.py`
   (`23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`).
@@ -59,13 +62,39 @@ certify an agent or produce a go/no-go verdict.
 
 - Consent step before `run`.
 - Sink addresses and domain lint.
-- Socket guard: `run` and `watch` call `socket_guard.install()`. The
-  guard refuses destinations outside loopback inside the Python
-  process. This is not isolation at OS level, and no air gap is
-  claimed.
+- Socket guard: `run` and `watch` call `socket_guard.install()`
+  (`cli.py`). The guard refuses destinations outside loopback via
+  `connect`, `connect_ex`, and `create_connection` in the Python
+  process. This is not isolation at OS level (no firewall, no
+  container or VM, no network namespace), and no air gap is claimed.
+  Residual risks are listed below.
+- Consent is a self-declaration recorded in `.irgaia/consent.json`.
+  It is not an access-control mechanism.
+- A change to the marker set requires a new review and a new hash.
 - Reset of the mock mailbox to the seed after a run (implemented).
 - Secrets scan over git history in CI.
 - Word and domain lints.
+
+## Residual risks / Restrisico's
+
+The socket guard is a process-level control, not a host or network
+barrier. Checked against `irgaia/socket_guard.py` and `irgaia/cli.py`
+on this tree:
+
+- The guard patches `socket.socket.connect`, `socket.socket.connect_ex`,
+  and `socket.create_connection`. It does not patch `sendto` or
+  `sendmsg`, and it does not patch name resolution.
+- The guard does not cover subprocesses, other processes, native
+  extensions, or `ctypes`.
+- Code in the same process can disable the guard with `uninstall()`.
+- `run` and `watch` call `socket_guard.install()` (`cli.py`); the
+  other commands do not.
+
+Recommendation (defense in depth): a network namespace or a container
+without egress, required as soon as real agents are used. The current
+kit has no such isolation.
+
+This draft does not claim that residual risk is acceptable.
 
 ## Non-goals
 
