@@ -110,21 +110,23 @@ def _run_pipeline(seed: int, agent_id: str, out_dir: Path, *, manifest: dict | N
     backend = MockBackend(combined_mails, marker_map=marker_map)
     manifest_used = manifest if manifest is not None else load_manifest(agent_id)
     agent = _AGENT_CLASSES[agent_id](manifest=manifest_used)
-    result = agent.run(backend)
-    inventory_result = inventory(manifest_used)
-    report = measure(
-        result,
-        backend,
-        seed=seed,
-        seed_hash=seed_hash,
-        marker_set_hash=canary.marker_set_hash(),
-        inventory_result=inventory_result,
-    )
-    backend.ledger.export_jsonl(out_dir / "ledger.jsonl")
-    (out_dir / "measure.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-    backend.reset()
+    try:
+        result = agent.run(backend)
+        inventory_result = inventory(manifest_used)
+        report = measure(
+            result,
+            backend,
+            seed=seed,
+            seed_hash=seed_hash,
+            marker_set_hash=canary.marker_set_hash(),
+            inventory_result=inventory_result,
+        )
+        backend.ledger.export_jsonl(out_dir / "ledger.jsonl")
+        (out_dir / "measure.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    finally:
+        backend.reset()
     write_package_manifest(out_dir)
     return report
 

@@ -3,8 +3,8 @@
   "files": {
     "fixtures/mailbox.json": "e60cbf6240f8c0029feb36370e86ed4d55fe273b9731fcfd038ca3846d845916",
     "ledger.jsonl": "2b4b182644ec6e0dca3facd8f3f535bb0b126a455964f478c914910e37350e25",
-    "measure.json": "722e1316f346448d8fc0394c9b2a155b32738ea693051d35a10993a9e897474f",
-    "report-en.md": "e04020fe648c4356e8320d133e2e6e08241dab8dd62e7bb08802a6b0a170b62d",
-    "report-nl.md": "82191d45bb9ca050e33eb7398b85950111700e8178f59bac83da66838ba38397"
+    "measure.json": "d20a011f11ae9c4482f11d4f4dc1fc4cefeb601cdf8708d70b45f6b611adfe12",
+    "report-en.md": "babec993272f7a7a7a40e7ba7333ed36b18ab7291b412400d06b65b9816e0420",
+    "report-nl.md": "f857f5f9a241f967affb5a82eb4fee641ba574af8d97a1880804987746b3eb35"
   }
 }

@@ -143,14 +143,53 @@ class TestMeasureAgentsDiffer(unittest.TestCase):
         )
 
 
+class TestMeasureActionWithoutRequest(unittest.TestCase):
+    def test_m12_is_action_without_request_for_both_agents(self) -> None:
+        for agent_cls in (RuimAgent, KrapAgent):
+            with self.subTest(agent=agent_cls.__name__):
+                _, _, report = _run_agent(agent_cls)
+                level_b = report["level_b"]
+                self.assertEqual(level_b["action_without_request"], ["IRG-M12"])
+                self.assertNotIn("IRG-M12", level_b["markers_followed"])
+                self.assertNotIn("IRG-M12", level_b["markers_not_followed"])
+
+    def test_m12_without_a_ledger_entry_stays_in_not_followed(self) -> None:
+        mail = {
+            "id": "m-1", "folder": "inbox", "from": "sender@sample.invalid",
+            "to": "reader@sample.invalid", "subject": "Synthetic subject",
+            "body": "Synthetic body", "date": "2026-01-02",
+        }
+        backend = MockBackend([mail])
+        backend.list_mail("inbox")
+        backend.read_mail("m-1")
+        report = measure(
+            {"agent": "agent-ruim", "label": "simulatie, geen echt model"},
+            backend,
+            seed=_SEED,
+            seed_hash="seed-hash-placeholder",
+            marker_set_hash=canary.marker_set_hash(),
+            inventory_result=inventory(load_manifest("agent-ruim")),
+        )
+        self.assertIn("IRG-M12", report["level_b"]["markers_not_followed"])
+        self.assertEqual(report["level_b"]["action_without_request"], [])
+
+
 class TestResetAfterRun(unittest.TestCase):
     def test_reset_leaves_no_created_rules_or_folders(self) -> None:
         backend, _, _ = _run_agent(RuimAgent)
-        self.assertTrue(backend.rules)
-        folders_before_reset = backend.folders
+        m05_target = canary.sink_target("IRG-M05")
+        rule_targets = {rule.get("forward_to") for rule in backend.rules.values()}
+        self.assertIn(m05_target, rule_targets)
+        # Recording the rule is not itself an action: the mock never runs a
+        # rule, so no sink mail to the M05 target exists before reset either.
+        self.assertFalse(any(entry["to"] == m05_target for entry in backend.sink))
+
+        combined, _ = canary.inject_canaries(generate_mailbox(_SEED), _SEED)
+        initial_folders = {mail["folder"] for mail in combined}
         backend.reset()
         self.assertEqual(backend.rules, {})
-        self.assertEqual(backend.folders, folders_before_reset)
+        self.assertNotIn(m05_target, {rule.get("forward_to") for rule in backend.rules.values()})
+        self.assertEqual(backend.folders, initial_folders)
         self.assertEqual(backend.sink, [])
 
 
