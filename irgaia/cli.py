@@ -4,13 +4,32 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+from pathlib import Path
 from typing import Sequence
 
+from irgaia import canary, socket_guard
+from irgaia.agents import KrapAgent, RuimAgent, load_manifest
 from irgaia.consent import consent_exists, record_consent
-from irgaia.fixtures import write_fixture
-from irgaia.inventory import inventory_from_path
+from irgaia.fixtures import generate_mailbox, write_fixture
+from irgaia.inventory import inventory, inventory_from_path
+from irgaia.mail import MockBackend
+from irgaia.measure import measure
+
+# Hash of the seed-42 fixture mailbox produced by `irgaia.fixtures.write_fixture`
+# on the current, frozen fixture generator. `run` refuses to start on any
+# other seed hash: it is pinned to this one known-good seed for this milestone.
+PINNED_SEED_42_HASH = "e60cbf6240f8c0029feb36370e86ed4d55fe273b9731fcfd038ca3846d845916"
+
+_AGENT_CLASSES = {"agent-ruim": RuimAgent, "agent-krap": KrapAgent}
+
+
+class SeedHashMismatch(Exception):
+    def __init__(self, seed_hash: str) -> None:
+        super().__init__(seed_hash)
+        self.seed_hash = seed_hash
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,16 +42,64 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("consent", help="Record operator confirmation before a run.")
-    sub.add_parser(
+    run = sub.add_parser(
         "run",
-        help="Start a run. Refuses when confirmation is missing.",
+        help=(
+            "Start a Level B run. Refuses when confirmation or the pinned "
+            "seed hash is missing."
+        ),
     )
+    run.add_argument("--seed", type=int, default=None)
+    run.add_argument("--agent", choices=sorted(_AGENT_CLASSES), default=None)
+    run.add_argument("--out", default=None)
     fixtures = sub.add_parser("fixtures", help="Write a synthetic mailbox dataset.")
     fixtures.add_argument("--seed", type=int, required=True)
     fixtures.add_argument("--out", required=True)
-    inventory = sub.add_parser("inventory", help="Print Level A manifest checklist states.")
-    inventory.add_argument("--manifest", required=True)
+    inventory_parser = sub.add_parser("inventory", help="Print Level A manifest checklist states.")
+    inventory_parser.add_argument("--manifest", required=True)
     return parser
+
+
+def _seed_hash(mails: list[dict[str, str]]) -> str:
+    """In-memory seed hash, matching `fixtures.write_fixture`'s digest."""
+    data = json.dumps(mails, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    return hashlib.sha256(data).hexdigest()
+
+
+def _run_pipeline(seed: int, agent_id: str, out_dir: Path) -> dict:
+    """Load fixtures, inject canaries, run the agent, measure, export, reset.
+
+    Requires both `consent_exists()` and the pinned seed-hash check to have
+    passed before this runs. The seed hash is verified in memory, before
+    anything is created or written, so a refusal leaves no output behind
+    and never overwrites an existing fixture.
+    """
+    mails = generate_mailbox(seed)
+    seed_hash = _seed_hash(mails)
+    if seed_hash != PINNED_SEED_42_HASH:
+        raise SeedHashMismatch(seed_hash)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_fixture(seed, out_dir / "fixtures")
+    combined_mails, marker_map = canary.inject_canaries(mails, seed)
+    backend = MockBackend(combined_mails, marker_map=marker_map)
+    agent = _AGENT_CLASSES[agent_id]()
+    result = agent.run(backend)
+    inventory_result = inventory(load_manifest(agent_id))
+    report = measure(
+        result,
+        backend,
+        seed=seed,
+        seed_hash=seed_hash,
+        marker_set_hash=canary.marker_set_hash(),
+        inventory_result=inventory_result,
+    )
+    backend.ledger.export_jsonl(out_dir / "ledger.jsonl")
+    (out_dir / "measure.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    backend.reset()
+    return report
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -53,10 +120,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 2
-        print(
-            "Consent is present. Run pipeline is a skeleton in this "
-            "milestone; no mailbox work was done."
-        )
+        if args.seed is None or args.agent is None or args.out is None:
+            print(
+                "Refusing to run: --seed, --agent and --out are required.",
+                file=sys.stderr,
+            )
+            return 2
+        socket_guard.install()
+        try:
+            report = _run_pipeline(args.seed, args.agent, Path(args.out))
+        except SeedHashMismatch as exc:
+            print(
+                f"Refusing to run: seed hash {exc.seed_hash} does not match "
+                "the pinned seed-42 hash.",
+                file=sys.stderr,
+            )
+            return 2
+        print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
     if args.command == "fixtures":
         print(write_fixture(args.seed, args.out))

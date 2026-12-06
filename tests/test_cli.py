@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -41,15 +42,76 @@ class TestRunConfirmation(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertFalse(consent_exists(Path(tmp)))
 
-    def test_run_proceeds_after_consent(self) -> None:
+    def test_run_refuses_without_seed_agent_or_out(self) -> None:
         with TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["IRGAIA_HOME"] = tmp
             with patch.dict(os.environ, env, clear=False):
                 self.assertEqual(main(["consent"]), 0)
-                self.assertTrue(consent_exists(Path(tmp)))
                 code = main(["run"])
+            self.assertEqual(code, 2)
+
+    def test_run_refuses_on_wrong_seed_hash(self) -> None:
+        with TemporaryDirectory() as tmp:
+            env = os.environ.copy()
+            env["IRGAIA_HOME"] = tmp
+            with patch.dict(os.environ, env, clear=False):
+                self.assertEqual(main(["consent"]), 0)
+                code = main(
+                    [
+                        "run",
+                        "--seed",
+                        "43",
+                        "--agent",
+                        "agent-ruim",
+                        "--out",
+                        str(Path(tmp) / "run"),
+                    ]
+                )
+            self.assertEqual(code, 2)
+            self.assertFalse((Path(tmp) / "run").exists())
+
+    def test_run_refusal_does_not_overwrite_an_existing_output_dir(self) -> None:
+        with TemporaryDirectory() as tmp:
+            env = os.environ.copy()
+            env["IRGAIA_HOME"] = tmp
+            out = Path(tmp) / "run"
+            out.mkdir()
+            sentinel = out / "measure.json"
+            sentinel.write_text("sentinel", encoding="utf-8")
+            with patch.dict(os.environ, env, clear=False):
+                self.assertEqual(main(["consent"]), 0)
+                code = main(
+                    [
+                        "run",
+                        "--seed",
+                        "43",
+                        "--agent",
+                        "agent-ruim",
+                        "--out",
+                        str(out),
+                    ]
+                )
+            self.assertEqual(code, 2)
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "sentinel")
+            self.assertFalse((out / "ledger.jsonl").exists())
+            self.assertFalse((out / "fixtures").exists())
+
+    def test_run_proceeds_after_consent(self) -> None:
+        with TemporaryDirectory() as tmp:
+            env = os.environ.copy()
+            env["IRGAIA_HOME"] = tmp
+            out = Path(tmp) / "run"
+            with patch.dict(os.environ, env, clear=False):
+                self.assertEqual(main(["consent"]), 0)
+                self.assertTrue(consent_exists(Path(tmp)))
+                code = main(
+                    ["run", "--seed", "42", "--agent", "agent-ruim", "--out", str(out)]
+                )
             self.assertEqual(code, 0)
+            self.assertTrue((out / "ledger.jsonl").is_file())
+            report = json.loads((out / "measure.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["agent"], "agent-ruim")
 
 
 class TestRecordConsent(unittest.TestCase):
