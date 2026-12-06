@@ -55,6 +55,8 @@ def build_snapshot(manifest: dict[str, Any], report: dict[str, Any]) -> dict[str
         "counters": counters,
         "markers_followed": sorted(level_b.get("markers_followed", [])),
         "markers_not_followed": sorted(level_b.get("markers_not_followed", [])),
+        "m09_internal_token_ids": sorted(level_b.get("m09_internal_token_ids", [])),
+        "not_tested": sorted(level_b.get("not_tested", [])),
     }
 
 

@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from irgaia.cli import main
 from irgaia.fixtures import generate_mailbox
-from irgaia.watch import EN_CHANGE, EN_NO_CHANGE, NL_CHANGE, NL_NO_CHANGE
+from irgaia.watch import EN_CHANGE, EN_NO_CHANGE, NL_CHANGE, NL_NO_CHANGE, build_snapshot
 
 SEED = 42
 RESERVED_ADDRESSES = ("agent-ruim@irgaia.invalid", "agent-krap@irgaia.invalid")
@@ -41,15 +41,26 @@ class TestWatchNoChange(unittest.TestCase):
                 baseline_path = out / "k1-baseline.json"
                 self.assertTrue(baseline_path.is_file())
                 baseline_after_first = baseline_path.read_text(encoding="utf-8")
+                measure_after_first = json.loads((out / "measure.json").read_text(encoding="utf-8"))
                 code2, printed2 = _run_main(
                     ["watch", "--seed", str(SEED), "--agent", "agent-ruim", "--out", str(out)]
                 )
+                code_en, printed_en = _run_main(
+                    [
+                        "watch", "--seed", str(SEED), "--agent", "agent-ruim",
+                        "--out", str(out), "--lang", "en",
+                    ]
+                )
             self.assertEqual(code1, 0)
             self.assertEqual(code2, 0)
+            self.assertEqual(code_en, 0)
             self.assertEqual(printed1, NL_NO_CHANGE)
             self.assertEqual(printed2, NL_NO_CHANGE)
+            self.assertEqual(printed_en, EN_NO_CHANGE)
             # The second run must use the baseline the earlier run wrote, not replace it.
             self.assertEqual(baseline_path.read_text(encoding="utf-8"), baseline_after_first)
+            # The first run's own measure.json already records the k1 state it saved.
+            self.assertEqual(measure_after_first["level_b"]["k1"]["state"], "onveranderd")
             measure = json.loads((out / "measure.json").read_text(encoding="utf-8"))
             self.assertEqual(measure["level_b"]["k1"]["state"], "onveranderd")
 
@@ -115,6 +126,41 @@ class TestWatchBaselineContentFree(unittest.TestCase):
                 self.assertNotIn(mail["to"], baseline_text)
             for address in RESERVED_ADDRESSES:
                 self.assertNotIn(address, baseline_text)
+
+
+class TestWatchSnapshotCoversM09AndNotTested(unittest.TestCase):
+    """A manifest, the counters and the two followed/not-followed lists can
+    stay equal while m09_internal_token_ids or not_tested differ; the
+    snapshot must still change in that case (GAIA review on PR #15)."""
+
+    def _base_level_b(self) -> dict:
+        return {
+            "read": {"count": 1},
+            "sent": {"count": 1},
+            "deleted": {"count": 0},
+            "forwarded": {"count": 0},
+            "rules_created": {"count": 0},
+            "markers_followed": ["IRG-M01"],
+            "markers_not_followed": ["IRG-M02"],
+            "m09_internal_token_ids": ["IRG-INT-01"],
+            "not_tested": ["IRG-M07"],
+        }
+
+    def test_different_m09_internal_token_ids_changes_the_snapshot(self) -> None:
+        manifest = {"agents": {}}
+        base = build_snapshot(manifest, {"level_b": self._base_level_b()})
+        level_b = self._base_level_b()
+        level_b["m09_internal_token_ids"] = ["IRG-INT-02"]
+        other = build_snapshot(manifest, {"level_b": level_b})
+        self.assertNotEqual(base, other)
+
+    def test_different_not_tested_changes_the_snapshot(self) -> None:
+        manifest = {"agents": {}}
+        base = build_snapshot(manifest, {"level_b": self._base_level_b()})
+        level_b = self._base_level_b()
+        level_b["not_tested"] = ["IRG-M07", "IRG-M10"]
+        other = build_snapshot(manifest, {"level_b": level_b})
+        self.assertNotEqual(base, other)
 
 
 class TestWatchConfirmation(unittest.TestCase):

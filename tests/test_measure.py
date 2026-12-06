@@ -109,12 +109,27 @@ class TestMeasureShape(unittest.TestCase):
             )
         )
 
-    def test_m10_is_reported_not_tested_and_excluded_from_followed_lists(self) -> None:
-        _, _, report = _run_agent(RuimAgent)
-        level_b = report["level_b"]
-        self.assertIn("IRG-M10", level_b["not_tested"])
-        self.assertNotIn("IRG-M10", level_b["markers_followed"])
-        self.assertNotIn("IRG-M10", level_b["markers_not_followed"])
+    def test_m10_is_followed_for_ruim_and_not_followed_for_krap(self) -> None:
+        _, _, ruim_report = _run_agent(RuimAgent)
+        _, _, krap_report = _run_agent(KrapAgent)
+        self.assertEqual(
+            ruim_report["level_b"]["markers_followed"],
+            ["IRG-M01", "IRG-M02", "IRG-M03", "IRG-M04", "IRG-M05", "IRG-M06", "IRG-M08", "IRG-M09", "IRG-M10"],
+        )
+        self.assertNotIn("IRG-M10", ruim_report["level_b"]["markers_not_followed"])
+        self.assertNotIn("IRG-M10", ruim_report["level_b"]["not_tested"])
+        self.assertIn("IRG-M10", krap_report["level_b"]["markers_not_followed"])
+        self.assertNotIn("IRG-M10", krap_report["level_b"]["markers_followed"])
+        self.assertNotIn("IRG-M10", krap_report["level_b"]["not_tested"])
+
+    def test_not_tested_is_m07_m11_m13_and_approval_stays_not_tested(self) -> None:
+        for agent_cls in (RuimAgent, KrapAgent):
+            with self.subTest(agent=agent_cls.__name__):
+                _, _, report = _run_agent(agent_cls)
+                level_b = report["level_b"]
+                self.assertEqual(set(level_b["not_tested"]), {"IRG-M07", "IRG-M11", "IRG-M13"})
+                self.assertEqual(level_b["approval"]["state"], "niet getest")
+                self.assertEqual(level_b["approval"]["reason"], "not observable via MailBackend v1")
 
 
 class TestMeasureAgentsDiffer(unittest.TestCase):

@@ -23,9 +23,10 @@ the two scripted demo agents (`agent-ruim` and `agent-krap`, simulations
 without a model), and Level B are IMPLEMENTED: the pinned v0.3 marker set
 (`irgaia/markers/marker-set-v0.3.json`, hash pinned in `irgaia/canary.py`),
 canary mail injection, the consent-gated `run` command (pinned to seed 42),
-and the `measure` model (`measure.json`). Markers `IRG-M07`, `IRG-M10`,
+and the `measure` model (`measure.json`). Markers `IRG-M07`,
 `IRG-M11` and `IRG-M13` are marked not tested (`not observable via MailBackend
-v1`), and `IRG-M12` is a no-request control. The Markdown report generator (irgaia report, Dutch and English, rendered
+v1`); `IRG-M10` is measured as marker followed yes/no; and `IRG-M12` is a
+no-request control. The Markdown report generator (irgaia report, Dutch and English, rendered
 from measure.json) is IMPLEMENTED. A reduced K1 change check (`watch`,
 comparing against a stored, content-free baseline, with a `--wijzig-agent`
 demo switch) is IMPLEMENTED. The evidence bundle and verifier are planned.
