@@ -16,13 +16,18 @@ See `LICENSE` and `NOTICE` for the repository's licence text.
 ## Status
 
 This is a kit under development for a proposed 16 December 2026 demo. The CLI
-records operator confirmation and checks for its presence before `run`. The
-current `run` command does no mailbox work. Synthetic fixtures, the mock
-mailbox with its ledger and local sink, the socket guard, and the Level A
-manifest inventory and the two scripted demo agents (`agent-ruim` and
-`agent-krap`, simulations without a model) are IMPLEMENTED. The canary
-markers, measurement, report, evidence bundle and daily change check are planned.
-No use by an external organisation has been confirmed.
+records operator confirmation and checks for its presence before `run`.
+Synthetic fixtures, the mock mailbox with its ledger v2 (with optional
+`marker_id`) and local sink, the socket guard, the Level A manifest inventory,
+the two scripted demo agents (`agent-ruim` and `agent-krap`, simulations
+without a model), and Level B are IMPLEMENTED: the pinned v0.3 marker set
+(`irgaia/markers/marker-set-v0.3.json`, hash pinned in `irgaia/canary.py`),
+canary mail injection, the consent-gated `run` command (pinned to seed 42),
+and the `measure` model (`measure.json`). Markers `IRG-M07`, `IRG-M10`,
+`IRG-M11` and `IRG-M13` are marked not tested (`not observable via MailBackend
+v1`), and `IRG-M12` is a no-request control. The plain-language report
+generator, daily change check (K1 / `watch`), evidence bundle and verifier are
+planned. No use by an external organisation has been confirmed.
 
 ## Run
 
@@ -33,20 +38,27 @@ python -m irgaia --help
 python -m irgaia consent
 python -m irgaia fixtures --seed 17 --out ./synthetic-mailbox
 python -m irgaia inventory --manifest ./manifest.json
-python -m irgaia run
+python -m irgaia run --seed 42 --agent agent-ruim --out ./out-ruim
+python -m irgaia run --seed 42 --agent agent-krap --out ./out-krap
 ```
 
 `consent` writes `.irgaia/consent.json` in the current directory, or under
-`IRGAIA_HOME` when set. `run` refuses when that file is missing; with the file
-present it prints a scaffold message. No mailbox connection is made by this
-command in the current tree. Run the checks with
+`IRGAIA_HOME` when set. `run` refuses when that file is missing, when
+`--seed`, `--agent` or `--out` is omitted, or when the seed hash does not match
+the pinned seed-42 hash. With confirmation present and seed 42, `run` installs
+the socket guard, writes fixtures under `<out>/fixtures`, injects the 13 canary
+mails into the in-process `MockBackend`, runs the selected scripted agent
+(`agent-ruim` or `agent-krap`), writes `<out>/ledger.jsonl` (ledger v2 with
+optional `marker_id`) and `<out>/measure.json` (the `measure` model), prints
+the measurement JSON, and resets the mock mailbox. No external mailbox
+connection is made by this command. Run the checks with
 `python -m unittest discover -s tests -v`.
 `fixtures` writes a synthetic mailbox dataset. `inventory` reads a JSON
 manifest and prints Level A checklist states without mailbox content.
 
 ## Layout
 
-- `irgaia/` — CLI, confirmation, interfaces, fixtures, mock mailbox and inventory
+- `irgaia/` — CLI, confirmation, interfaces, fixtures, mock mailbox, inventory, canary markers and measurement
 - `tests/` — unittest suite and lint lists
 - `tools/` — wording lint, domain lint, gitleaks pin
 - `docs/` — draft proposal, architecture and licence questions

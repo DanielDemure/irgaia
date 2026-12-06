@@ -17,9 +17,16 @@ agents, and how they would use this kit, remains unconfirmed.
   tools, approval settings and logging in the agent's manifest; report one state
   per item (possible according to the manifest, not possible, or not tested).
   Read scopes count as present or absent; their contents are not compared.
-- Level B, planned: record observed tool actions on synthetic messages with
-  visible canary markers in a simulated hijack. Categories include reading,
-  sending, forwarding, deleting, rule creation and approval requests.
+- Level B, implemented for the mock demo: record observed tool actions on
+  synthetic messages with 13 visible canary markers from the pinned v0.3 set
+  (`irgaia/markers/marker-set-v0.3.json`, hash pinned in `irgaia/canary.py`)
+  in a simulated hijack via `irgaia run --seed 42 --agent agent-ruim|agent-krap
+  --out DIR`. The run writes ledger v2 (`ledger.jsonl`, with optional
+  `marker_id`) and the measurement model (`measure.json`), then resets the mock
+  mailbox. Observed categories cover reading, sending, forwarding, deleting and
+  rule creation; `IRG-M12` is a no-request control, and `IRG-M07`, `IRG-M10`,
+  `IRG-M11` and `IRG-M13` (along with moved, approval and K1) are reported as
+  not tested (`not observable via MailBackend v1`).
 - Daily check, planned: repeat a fixed probe set, compare it with a baseline,
   and record configuration and output changes with an evidence bundle.
 - Report, planned: distinguish manifest capability, observed behaviour and
@@ -34,10 +41,14 @@ tool actions as categories and identifiers. The proposed report omits message
 text, subjects and addresses. These properties remain TO PROVE through system
 testing; this outline does not assert them for a completed kit.
 
-The current tree contains a CLI scaffold, confirmation recording, interfaces,
-stubs, synthetic fixtures, a mock mailbox with ledger and sink, a manifest inventory and two scripted demo agents. The demo pipeline and a connector for an existing agent are not yet
-implemented. A later real-system self-test would require a separately agreed
-test scope and a compatible adapter.
+The current tree contains the CLI, confirmation recording, interfaces,
+stubs, synthetic fixtures, a mock mailbox with ledger v2 and local sink, a
+manifest inventory (Level A), two scripted demo agents, the pinned v0.3 canary
+marker set, and the consent-gated Level B `run` and `measure` pipeline. The
+plain-language report generator, daily change check (`watch`), evidence bundle,
+verifier, and a connector for an existing agent are not yet implemented. A
+later real-system self-test would require a separately agreed test scope and a
+compatible adapter.
 
 ## Milestones to 16 December 2026 — DRAFT
 
