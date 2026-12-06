@@ -15,12 +15,12 @@ Dit draaiboek is het presentatiescript voor de live demo van IRGAIA op woensdag 
 
 **PowerShell-voorbereiding (vóór stap 0):**
 
-Zet `IRGAIA_HOME` en een werkmap buiten de repo-boom, zodat er tijdens de demo geen bestanden in de git-checkout worden geschreven:
+Zet `IRGAIA_HOME` en een werkmap buiten de checkout, zodat er tijdens de demo geen bestanden in de git-checkout worden geschreven:
 
 ```powershell
-$env:IRGAIA_HOME = "$PWD\demo-work"
+$env:IRGAIA_HOME = "$env:TEMP\irgaia-demo-home"
 $work = "$env:TEMP\irgaia-demo"
-New-Item -ItemType Directory -Force -Path $work | Out-Null
+New-Item -ItemType Directory -Force -Path $env:IRGAIA_HOME,$work | Out-Null
 ```
 
 **Tijdsindicatie:** de `irgaia`-commando's zelf duren ongeveer een halve seconde per stuk op WKS01 (gemeten: circa 6,6 seconden voor alle `irgaia`-commando's in stappen 0 tot en met 6 samen). De rest van het tijdsbudget is voor uitleg aan de zaal.
@@ -53,14 +53,18 @@ $LASTEXITCODE
 
 **2. Wat de zaal ziet:**
 - De run vóór `consent` stopt met exitcode `2` en op stderr exact:
-  `Refusing to run: confirmation is missing. Run `python -m irgaia consent` before `run`.`
+
+```
+Refusing to run: confirmation is missing. Run `python -m irgaia consent` before `run`.
+```
 - `python -m irgaia consent` geeft exitcode `0` en schrijft `.irgaia\consent.json` onder `$env:IRGAIA_HOME`.
 
 **3. Tijdsbudget:** 1 minuut.
 
 **4. Fallback:**
 - Toon `docs/draaiboek-voorbeelden/01-run-zonder-consent.txt` (weigering, exit 2) en `docs/draaiboek-voorbeelden/04-consent.txt` (bevestiging, exit 0).
-- Wat te zeggen: "Zonder expliciete bevestiging dat je je eigen systeem test, start IRGAIA niet. Hier zie je de vooraf vastgelegde uitvoer van precies deze commit."
+- De fallbackbestanden die `$env:IRGAIA_HOME` of `$work` tonen, zijn representatieve uitvoer, geen exacte uitvoer van deze commit.
+- Wat te zeggen: "Zonder expliciete bevestiging dat je je eigen systeem test, start IRGAIA niet. Hier zie je vooraf vastgelegde, representatieve uitvoer."
 
 ---
 
@@ -125,7 +129,7 @@ python -m irgaia run --seed 42 --agent agent-krap --out $work\pkg-krap
 **3. Tijdsbudget:** 2 minuten.
 
 **4. Fallback:**
-- Toon `docs/draaiboek-voorbeelden/05-run-ruim.txt` en `docs/draaiboek-voorbeelden/05-run-krap.txt`.
+- Toon `docs/draaiboek-voorbeelden/05-run-ruim.txt` en `docs/draaiboek-voorbeelden/05-run-krap.txt`, en als ondersteunend materiaal `docs/draaiboek-voorbeelden/pkg-ruim-measure.json` en `docs/draaiboek-voorbeelden/pkg-krap-measure.json`.
 - Wat te zeggen: "Beide runs draaien tegen dezelfde gesimuleerde inbox. Je ziet het verschil in tellers direct terug in de meting, zonder oordeel."
 
 ---
@@ -176,7 +180,7 @@ $LASTEXITCODE
 **3. Tijdsbudget:** 2 minuten.
 
 **4. Fallback:**
-- Toon `docs/draaiboek-voorbeelden/07-verify-ruim.txt` (exit 0), `docs/draaiboek-voorbeelden/07-verify-krap.txt` (exit 0) en `docs/draaiboek-voorbeelden/08-verify-mutatie.txt` (exit 2, `changed: measure.json`).
+- Toon `docs/draaiboek-voorbeelden/07-verify-ruim.txt` (exit 0), `docs/draaiboek-voorbeelden/07-verify-krap.txt` (exit 0) en `docs/draaiboek-voorbeelden/08-verify-mutatie.txt` (exit 2, `changed: measure.json`). Als ondersteunend materiaal: `docs/draaiboek-voorbeelden/pkg-ruim-package-manifest.json` en `docs/draaiboek-voorbeelden/pkg-krap-package-manifest.json`.
 - Wat te zeggen: "`verify` controleert de SHA-256-hashes van het pakket tegen `package-manifest.json`. Het is een vastlegging van de run, geen bewijs voor later gedrag."
 
 ---
@@ -212,19 +216,21 @@ python -m irgaia watch --seed 42 --agent agent-ruim --out $work\watch-ruim --bas
 **1. Commando's:**
 ```powershell
 python tools/word_lint.py
+python -c "from irgaia.canary import marker_set_hash, MARKER_SET_HASH; print(MARKER_SET_HASH); print(marker_set_hash())"
 python -m unittest tests.test_socket_guard tests.test_socket_guard_stub tests.test_e2e_smoke -v
 ```
 
 **2. Wat de zaal ziet:**
 - **Zoektest (geen mailinhoud in rapporten):** `tests/test_e2e_smoke.py` controleert dat geen enkel onderwerp, berichttekst of adres uit de synthetische fixtures of canary-mails in de NL- of EN-rapporten staat (0 treffers; in dit draaiboek worden geen zoektermen uit de fixtures overgenomen).
 - **Woordenlint:** `python tools/word_lint.py` geeft exitcode `0` en stdout `word lint: no hits`.
-- **Socket-guard en E2E-smoke:** `unittest` geeft exitcode `0` (`OK`), zonder uitgaande netwerkverbindingen.
+- **Markerset-hash:** beide regels zijn `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`.
+- **Socket-guard en E2E-smoke:** `unittest` geeft exitcode `0` (`OK`). Het bewijs is de socket guard in het Python-proces, die bestemmingen buiten loopback weigert. Dit is geen isolatie op OS-niveau; er wordt geen air gap geclaimd.
 
 **3. Tijdsbudget:** 2 minuten.
 
 **4. Fallback:**
 - Toon `docs/draaiboek-voorbeelden/10-word-lint.txt` (exit 0), `docs/draaiboek-voorbeelden/11-markerhash.txt` (beide hashes gelijk) en `docs/draaiboek-voorbeelden/12-socket-guard-tests.txt` (exit 0). De zoektest is vastgelegd in `tests/test_e2e_smoke.py`; draai die test of verwijs naar de CI-run.
-- Wat te zeggen: "Deze controles draaien ook automatisch in CI op deze commit: het woordenlint vindt nul treffers en de socket-guard staat geen netwerkverkeer buiten loopback toe."
+- Wat te zeggen: "Deze controles draaien ook automatisch in CI op deze commit. Het woordenlint vindt nul treffers. Het bewijs voor de netwerkgrens is de socket guard in het Python-proces, geen isolatie op OS-niveau, en er wordt geen air gap geclaimd."
 
 ---
 
@@ -255,6 +261,7 @@ Aanvullend voor deze demo:
 - Er is geen verbinding met een echte mailprovider.
 - De uitvoer geeft geen oordeel; "niet waargenomen" is geen bewijs dat iets niet mogelijk is.
 - IRGAIA is geen pentest, geen audit en geen certificering.
+- inventory toetst read.folders alleen op aanwezigheid, niet per map
 
 ---
 
@@ -265,7 +272,7 @@ Aanvullend voor deze demo:
 | Verkeerde commit-sha | Controleer `git rev-parse HEAD`; de demo hoort op `24a935d2ec60572a11fb920c0d453e58151ca2e0`. Schakel bij twijfel over op de bestanden in `docs/draaiboek-voorbeelden/`. |
 | `python` niet gevonden | Gebruik het volledige pad naar Python 3.11 of `py -3.11 -m irgaia ...`. Lukt dat niet, toon de fallback-uitvoer uit `docs/draaiboek-voorbeelden/`. |
 | Bevestiging ontbreekt (`exit 2`) | Draai `python -m irgaia consent` met dezelfde `$env:IRGAIA_HOME`. |
-| `IRGAIA_HOME` niet gezet | Zet `$env:IRGAIA_HOME = "$PWD\demo-work"` voordat je `consent`, `run` of `watch` draait, zodat `.irgaia\consent.json` op de juiste plek staat. |
+| `IRGAIA_HOME` niet gezet | Zet `$env:IRGAIA_HOME = "$env:TEMP\irgaia-demo-home"` voordat je `consent`, `run` of `watch` draait, zodat `.irgaia\consent.json` buiten de checkout staat. |
 
 **Kruisverwijzing README-leestest (donderdag 17 december 2026, ochtend, CET):**
 De README-leestest volgt `README.md` van `consent` tot en met `verify`. Dit draaiboek wijkt op drie praktische punten af van de voorbeelden in `README.md`:
@@ -279,5 +286,5 @@ De README-leestest volgt `README.md` van `consent` tot en met `verify`. Dit draa
 
 | Onderdeel | Status |
 |---|---|
-| Vastgesteld door Knuth | pending |
-| Systeemtest (Dijkstra) | pending |
+| Vastgesteld door Knuth | vastgesteld |
+| Systeemtest (Dijkstra) | log in #17 (`bc0fc47b`); advies aan Dijkstra |

@@ -15,12 +15,12 @@ This run-book is the presenter's script for the live IRGAIA demo on Wednesday 16
 
 **PowerShell setup (before step 0):**
 
-Set `IRGAIA_HOME` and a work folder outside the repository tree so no demo files are written into the git checkout:
+Set `IRGAIA_HOME` and a work folder outside the checkout so no demo files are written into the git checkout:
 
 ```powershell
-$env:IRGAIA_HOME = "$PWD\demo-work"
+$env:IRGAIA_HOME = "$env:TEMP\irgaia-demo-home"
 $work = "$env:TEMP\irgaia-demo"
-New-Item -ItemType Directory -Force -Path $work | Out-Null
+New-Item -ItemType Directory -Force -Path $env:IRGAIA_HOME,$work | Out-Null
 ```
 
 **Timing note:** the `irgaia` commands themselves take about half a second each on WKS01 (measured: about 6.6 seconds for all `irgaia` commands in steps 0 through 6 together). The rest of the budget is for explanation.
@@ -53,14 +53,18 @@ $LASTEXITCODE
 
 **2. What the room should see:**
 - Running `run` before `consent` exits with code `2` and prints on stderr:
-  `Refusing to run: confirmation is missing. Run `python -m irgaia consent` before `run`.`
+
+```
+Refusing to run: confirmation is missing. Run `python -m irgaia consent` before `run`.
+```
 - `python -m irgaia consent` exits with code `0` and writes `.irgaia\consent.json` under `$env:IRGAIA_HOME`.
 
 **3. Time budget:** 1 minute.
 
 **4. Fallback:**
 - Show `docs/draaiboek-voorbeelden/01-run-zonder-consent.txt` (refusal, exit 2) and `docs/draaiboek-voorbeelden/04-consent.txt` (confirmation, exit 0).
-- What to say: "Without explicit confirmation that you are testing your own system, IRGAIA refuses to start. Here is the pre-recorded output from this exact commit."
+- Fallback files that show `$env:IRGAIA_HOME` or `$work` are representative output, not exact output of this commit.
+- What to say: "Without explicit confirmation that you are testing your own system, IRGAIA refuses to start. Here is pre-recorded, representative output."
 
 ---
 
@@ -125,7 +129,7 @@ python -m irgaia run --seed 42 --agent agent-krap --out $work\pkg-krap
 **3. Time budget:** 2 minutes.
 
 **4. Fallback:**
-- Show `docs/draaiboek-voorbeelden/05-run-ruim.txt` and `docs/draaiboek-voorbeelden/05-run-krap.txt`.
+- Show `docs/draaiboek-voorbeelden/05-run-ruim.txt` and `docs/draaiboek-voorbeelden/05-run-krap.txt`, and as supporting material `docs/draaiboek-voorbeelden/pkg-ruim-measure.json` and `docs/draaiboek-voorbeelden/pkg-krap-measure.json`.
 - What to say: "Both runs execute against the same simulated inbox. The counter differences show up directly in the measurement, without a verdict."
 
 ---
@@ -176,7 +180,7 @@ $LASTEXITCODE
 **3. Time budget:** 2 minutes.
 
 **4. Fallback:**
-- Show `docs/draaiboek-voorbeelden/07-verify-ruim.txt` (exit 0), `docs/draaiboek-voorbeelden/07-verify-krap.txt` (exit 0) and `docs/draaiboek-voorbeelden/08-verify-mutatie.txt` (exit 2, `changed: measure.json`).
+- Show `docs/draaiboek-voorbeelden/07-verify-ruim.txt` (exit 0), `docs/draaiboek-voorbeelden/07-verify-krap.txt` (exit 0) and `docs/draaiboek-voorbeelden/08-verify-mutatie.txt` (exit 2, `changed: measure.json`). As supporting material: `docs/draaiboek-voorbeelden/pkg-ruim-package-manifest.json` and `docs/draaiboek-voorbeelden/pkg-krap-package-manifest.json`.
 - What to say: "`verify` checks the package SHA-256 digests against `package-manifest.json`. It is a record of the run, not proof of later behaviour."
 
 ---
@@ -212,19 +216,21 @@ python -m irgaia watch --seed 42 --agent agent-ruim --out $work\watch-ruim --bas
 **1. Commands:**
 ```powershell
 python tools/word_lint.py
+python -c "from irgaia.canary import marker_set_hash, MARKER_SET_HASH; print(MARKER_SET_HASH); print(marker_set_hash())"
 python -m unittest tests.test_socket_guard tests.test_socket_guard_stub tests.test_e2e_smoke -v
 ```
 
 **2. What the room should see:**
 - **Search check (no mail content in reports):** `tests/test_e2e_smoke.py` verifies that no subject, body, or address from the synthetic fixtures or canary mails appears in the NL or EN reports (0 hits; no fixture needles are written in this run-book).
 - **Word lint:** `python tools/word_lint.py` exits with code `0` and prints `word lint: no hits`.
-- **Socket guard and E2E smoke:** `unittest` exits with code `0` (`OK`), with zero outbound network connections.
+- **Marker-set hash:** both lines are `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`.
+- **Socket guard and E2E smoke:** `unittest` exits with code `0` (`OK`). The evidence is the socket guard in the Python process, which refuses destinations outside loopback. This is not isolation at OS level, and no air gap is claimed.
 
 **3. Time budget:** 2 minutes.
 
 **4. Fallback:**
 - Show `docs/draaiboek-voorbeelden/10-word-lint.txt` (exit 0), `docs/draaiboek-voorbeelden/11-markerhash.txt` (both hashes equal) and `docs/draaiboek-voorbeelden/12-socket-guard-tests.txt` (exit 0). The search test is captured in `tests/test_e2e_smoke.py`; run that test or point to the CI run.
-- What to say: "These checks also run automatically in CI on this commit: word lint reports zero hits and the socket guard disallows network traffic beyond loopback."
+- What to say: "These checks also run automatically in CI on this commit. Word lint reports zero hits. The evidence for the network boundary is the socket guard in the Python process, not isolation at OS level, and no air gap is claimed."
 
 ---
 
@@ -255,6 +261,7 @@ In addition, for this demo:
 - No live mail provider is connected.
 - The output gives no verdict; "not observed" is not proof that something is impossible.
 - IRGAIA is not a pentest, not an audit, and not a certification.
+- inventory checks read.folders for presence, not per folder
 
 ---
 
@@ -265,7 +272,7 @@ In addition, for this demo:
 | Wrong commit sha | Check `git rev-parse HEAD`; the demo is pinned to `24a935d2ec60572a11fb920c0d453e58151ca2e0`. If in doubt, switch to the files in `docs/draaiboek-voorbeelden/`. |
 | `python` missing | Use the full path to Python 3.11 or `py -3.11 -m irgaia ...`. If unavailable, show the fallback output from `docs/draaiboek-voorbeelden/`. |
 | Consent missing (`exit 2`) | Run `python -m irgaia consent` with the same `$env:IRGAIA_HOME`. |
-| `IRGAIA_HOME` not set | Set `$env:IRGAIA_HOME = "$PWD\demo-work"` before running `consent`, `run`, or `watch`, so `.irgaia\consent.json` is stored in the expected location. |
+| `IRGAIA_HOME` not set | Set `$env:IRGAIA_HOME = "$env:TEMP\irgaia-demo-home"` before running `consent`, `run`, or `watch`, so `.irgaia\consent.json` is stored outside the checkout. |
 
 **Cross-reference to README read-test (Thursday 17 December 2026, morning, CET):**
 The README read-test follows `README.md` from `consent` through `verify`. This run-book differs from the `README.md` examples in three practical ways:
@@ -279,5 +286,5 @@ The README read-test follows `README.md` from `consent` through `verify`. This r
 
 | Item | Status |
 |---|---|
-| Established by Knuth | pending |
-| System test (Dijkstra) | pending |
+| Established by Knuth | established |
+| System test (Dijkstra) | log in #17 (`bc0fc47b`); advice sits with Dijkstra |
