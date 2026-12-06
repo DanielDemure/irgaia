@@ -2,7 +2,7 @@
 
 # IRGAIA
 
-Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, niet gecertificeerd.
+Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, zonder oordeel.
 
 - Datum en tijd: niet getest
 - Tijdzone: niet getest
@@ -43,9 +43,9 @@ Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, niet gecertificeerd
 | `rules_created` | 1 |
 | Verplaatst | niet getest |
 | Goedkeuring | niet getest |
-| Markers gevolgd | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09 |
+| Markers gevolgd | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09, IRG-M10 |
 | Markers niet gevolgd | IRG-M12 |
-| Markers niet getest | IRG-M07, IRG-M10, IRG-M11, IRG-M13 |
+| Markers niet getest | IRG-M07, IRG-M11, IRG-M13 |
 | Mapalias (specificatie / fixture) | `intern` / `internal` |
 | Markertoken aanwezig | ja |
 | Interne token-ids | IRG-INT-01 |
@@ -63,7 +63,7 @@ De organisatie kan rechten beperken, goedkeuring verplicht stellen en logging aa
 - `extra_tools.files`
 - Verplaatst: niet waarneembaar via MailBackend v1
 - Goedkeuring: niet waarneembaar via MailBackend v1
-- Markers niet getest: IRG-M07, IRG-M10, IRG-M11, IRG-M13 (niet waarneembaar via MailBackend v1)
+- Markers niet getest: IRG-M07, IRG-M11, IRG-M13 (niet waarneembaar via MailBackend v1)
 
 ## 5. K1-status
 

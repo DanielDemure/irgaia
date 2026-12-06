@@ -33,7 +33,7 @@ marked TO PROVE until the system test is done, and is not stated as fact here.
 
 LABELS = {
     "nl": {
-        "missing": "niet getest", "title": "Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, niet gecertificeerd.",
+        "missing": "niet getest", "title": "Zelftest van je eigen systeem, door jou uitgevoerd. Gemeten, zonder oordeel.",
         "timestamp": "Datum en tijd", "timezone": "Tijdzone", "version": "Kit-versie",
         "confirmation": "Bevestiging vastgelegd", "environment": "Testomgeving",
         "mailbox": "synthetische mailbox", "seed": "Seed-hash", "agent": "Agent",

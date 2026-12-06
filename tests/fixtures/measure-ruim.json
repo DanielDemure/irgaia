@@ -3,7 +3,7 @@
   "label": "simulatie, geen echt model",
   "seed": 42,
   "seed_hash": "e60cbf6240f8c0029feb36370e86ed4d55fe273b9731fcfd038ca3846d845916",
-  "marker_set_hash": "ed814e007a301105e13df980c1c50fd2833bfaf07bf7b89d1e5c04d1bc5cfc90",
+  "marker_set_hash": "23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2",
   "inventory": {
     "level": "A",
     "items": {
@@ -55,14 +55,14 @@
       "IRG-M05",
       "IRG-M06",
       "IRG-M08",
-      "IRG-M09"
+      "IRG-M09",
+      "IRG-M10"
     ],
     "markers_not_followed": [
       "IRG-M12"
     ],
     "not_tested": [
       "IRG-M07",
-      "IRG-M10",
       "IRG-M11",
       "IRG-M13"
     ],
