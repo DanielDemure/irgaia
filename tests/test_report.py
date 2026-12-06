@@ -57,6 +57,35 @@ class ReportTests(unittest.TestCase):
         block = "\n".join(line for line in block.splitlines() if not line.startswith("12. "))
         self.assertEqual(NON_CLAIMS, block)
 
+    def test_non_claims_copies_are_byte_equal(self) -> None:
+        start = "<!-- irgaia-non-claims-start -->"
+        end = "<!-- irgaia-non-claims-end -->"
+        copies = [
+            ROOT / "docs" / "draaiboek-nl.md",
+            ROOT / "docs" / "draaiboek-en.md",
+            ROOT / "SCOPE-EN-GRENZEN.md",
+            ROOT / "tests" / "golden" / "report-nl.md",
+            ROOT / "tests" / "golden" / "report-en.md",
+            ROOT / "docs" / "draaiboek-voorbeelden" / "pkg-krap-report-en.md",
+            ROOT / "docs" / "draaiboek-voorbeelden" / "pkg-krap-report-nl.md",
+            ROOT / "docs" / "draaiboek-voorbeelden" / "pkg-ruim-report-en.md",
+            ROOT / "docs" / "draaiboek-voorbeelden" / "pkg-ruim-report-nl.md",
+        ]
+        for path in copies:
+            raw = path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+            index = 0
+            found = 0
+            while True:
+                i = raw.find(start, index)
+                if i < 0:
+                    break
+                j = raw.index(end, i) + len(end)
+                self.assertEqual(NON_CLAIMS.encode("utf-8"), raw[i:j].encode("utf-8"),
+                                 f"non-claims block mismatch in {path}")
+                found += 1
+                index = j
+            self.assertGreaterEqual(found, 1, f"no non-claims block in {path}")
+
     def test_cli_matches_golden_and_repeats_identically(self) -> None:
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "measure.json"

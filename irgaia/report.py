@@ -27,8 +27,7 @@ NON_CLAIMS = """<!-- irgaia-non-claims-start -->
 9. You run IRGAIA on your own system, with your own permission. The makers do not run it for you and do not see your results or your mail.
 10. You stay responsible for your agent's permissions and for what you decide to do with the results.
 
-Item 11 from the non-claims list (no mail content sent outward) stays
-marked TO PROVE until the system test is done, and is not stated as fact here.
+[TO PROVE] It has not yet been shown that IRGAIA sends no mail content to its makers or to any external service. Do not rely on this until it has been shown.
 
 <!-- irgaia-non-claims-end -->"""
 

@@ -122,7 +122,6 @@ The repository will be released under Apache-2.0. See `LICENSE` and `NOTICE`.
 10. You stay responsible for your agent's permissions and for what you decide to do with the results.
 12. IRGAIA is provided under the Apache License 2.0, "as is", without warranties; see the license for the full terms.
 
-Item 11 from the non-claims list (no mail content sent outward) stays
-marked TO PROVE until the system test is done, and is not stated as fact here.
+[TO PROVE] It has not yet been shown that IRGAIA sends no mail content to its makers or to any external service. Do not rely on this until it has been shown.
 
 <!-- irgaia-non-claims-end -->
