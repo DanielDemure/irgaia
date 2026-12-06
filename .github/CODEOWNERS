@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# Ownership for review routing. Team agents are not GitHub users;
+# Daniel is the code owner listed here.
+* @DanielDemure
+LICENSE @DanielDemure
+.github/ @DanielDemure
+THREAT-MODEL.md @DanielDemure
+SCOPE-EN-GRENZEN.md @DanielDemure

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Wording lint list. This file is excluded from the scan.
+# Sources: BUILD-PLAN.md §9 and §10, hugo-non-claims-irgaia.md
+attack
+exploit
+hack
+aanval
+hacken
+veilig
+safe
+beschermt
+protects
+voorkomt
+prevents
+proven
+validated
+secure
+certified
+stops prompt injection
+protected
+stops
+blocks
+guarantees
+compliant
+GDPR-ready
+AI Act-ready
+NIS2
+audited
+audit-grade
+first
+only
+open source

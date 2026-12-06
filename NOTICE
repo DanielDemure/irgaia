@@ -1,0 +1,10 @@
+IRGAIA
+Copyright 2026 Daniel Demure
+
+Licensed under the Apache License, Version 2.0.
+See LICENSE for the full terms.
+
+The CI workflow may download gitleaks (MIT License) as a standalone
+binary, with the version and checksum pinned in tools/gitleaks-pin.txt
+and in the workflow file. That tool is not part of the IRGAIA kit and
+is not a runtime dependency.
