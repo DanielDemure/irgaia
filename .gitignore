@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+.irgaia/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+/gitleaks
+gitleaks_*.tar.gz
+gitleaks_*.zip
+*.log
+.DS_Store

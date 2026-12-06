@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Hosts the tree may mention (CI download pins). This file is not
+# scanned as a document; each host is loaded as an allowlisted name.
+github.com
+objects.githubusercontent.com
+www.apache.org
+apache.org

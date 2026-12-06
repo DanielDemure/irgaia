@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Command line entry for IRGAIA."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import Sequence
+
+from irgaia.consent import consent_exists, record_consent
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="irgaia",
+        description=(
+            "IRGAIA measures inbox-agent reach in a simulated hijack. "
+            "It does not give a verdict."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("consent", help="Record operator confirmation before a run.")
+    sub.add_parser(
+        "run",
+        help="Start a run. Refuses when confirmation is missing.",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    if args.command == "consent":
+        path = record_consent()
+        print(f"Confirmation recorded at {path}")
+        return 0
+    if args.command == "run":
+        if not consent_exists():
+            print(
+                "Refusing to run: confirmation is missing. "
+                "Run `python -m irgaia consent` before `run`.",
+                file=sys.stderr,
+            )
+            return 2
+        print(
+            "Consent is present. Run pipeline is a skeleton in this "
+            "milestone; no mailbox work was done."
+        )
+        return 0
+    parser.print_help()
+    return 1
