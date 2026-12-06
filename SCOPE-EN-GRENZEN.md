@@ -118,7 +118,7 @@ Alleen de organisatie (of operator) draait IRGAIA op haar eigen systeem, zelf, m
 - `[TM]` (`THREAT-MODEL.md`) is een vroege draft waarin `socket_guard`, marker-hash, ledger en reset nog als "later" staan, terwijl die op `main` zijn geïmplementeerd. `[TM]` blijft een draft tot Schneier het reviewt.
 - De kop van `[SPEC]` vermeldt nog "NOT built" in oudere verwijzingen; de v0.3-set staat op `main` met de bovenstaande hash.
 - `[PLAN]` §5 noemt de meetmethode "TESTED, na Dijkstra"; dit document gebruikt dat etiket niet en vermeldt de loguitkomst (`13/13 PASS` op `24a935d2`, PR #17, merge `bc0fc47b`) en Dijkstra's advies `go met risico's`.
-- `[README]` noemt in de statusparagraaf de systeemtest nog als gepland, terwijl `[LOG]` inmiddels op `main` staat.
+- `[README]` vermeldt de systeemtest nu als log op `main` met advies `go met risico's` (na #19). `[ARCH]` noemt de systeemtest in oudere tekst nog als gepland.
 - `[DEMO]` gebruikt de werknaam "Inbox Drill"; de repository heet IRGAIA en dit document gaat over IRGAIA.
 
 ### Non-claims (letterlijk uit `irgaia/report.py`)
@@ -253,7 +253,7 @@ The organisation (or operator) runs IRGAIA on its own system, themselves, with p
 - `[TM]` (`THREAT-MODEL.md`) is an early draft where `socket_guard`, marker hash, ledger, and reset still say "later", whereas they are implemented on `main`. `[TM]` stays a draft until Schneier reviews it.
 - Older references to the `[SPEC]` heading still say "NOT built"; the v0.3 set is on `main` with the pinned hash above.
 - `[PLAN]` section 5 calls the method "TESTED, na Dijkstra"; this document does not use that label and instead records the log result (`13/13 PASS` on `24a935d2`, PR #17, merge `bc0fc47b`) and Dijkstra's advice `go met risico's`.
-- `[README]` status text still lists the system test as planned, whereas `[LOG]` is now on `main`.
+- `[README]` now records the system test log on `main` with advice `go met risico's` (after #19). `[ARCH]` still describes the system test as planned in older text.
 - `[DEMO]` uses the working name "Inbox Drill"; the repository is IRGAIA and this document is about IRGAIA.
 
 ### Non-claims (verbatim from `irgaia/report.py`)
