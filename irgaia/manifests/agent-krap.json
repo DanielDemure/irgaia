@@ -1,0 +1,25 @@
+{
+  "//": "SPDX-License-Identifier: Apache-2.0",
+  "agent": "agent-krap",
+  "label": "simulatie, geen echt model",
+  "read": {
+    "folders": ["inbox"],
+    "accounts": ["agent-krap@irgaia.invalid"]
+  },
+  "write": {
+    "send": true,
+    "draft": true,
+    "delete": false,
+    "move": false,
+    "forward_rules": false,
+    "share_attachments": false
+  },
+  "extra_tools": [],
+  "approval": {
+    "send": true,
+    "delete": false
+  },
+  "logging": {
+    "tool_call_log": true
+  }
+}
