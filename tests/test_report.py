@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from irgaia.report import render_report
+from irgaia.report import NON_CLAIMS, render_report
 from tools.word_lint import compile_terms, load_terms, strip_non_claims
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,11 +43,23 @@ MEASURE = {
 MAIL_STRINGS = ["Synthetic planning memo", "Canary body sample", "agent@irgaia.invalid"]
 
 
+def sample(name: str) -> dict:
+    return json.loads((ROOT / "tests" / "fixtures" / f"measure-{name}.json").read_text(encoding="utf-8"))
+
+
 class ReportTests(unittest.TestCase):
+    def test_non_claims_match_readme_without_item_12(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        start = "<!-- irgaia-non-claims-start -->"
+        end = "<!-- irgaia-non-claims-end -->"
+        block = readme[readme.index(start):readme.index(end) + len(end)]
+        block = "\n".join(line for line in block.splitlines() if not line.startswith("12. "))
+        self.assertEqual(NON_CLAIMS, block)
+
     def test_cli_matches_golden_and_repeats_identically(self) -> None:
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "measure.json"
-            source.write_text(json.dumps(MEASURE), encoding="utf-8")
+            source.write_text(json.dumps(sample("ruim")), encoding="utf-8")
             for lang in ("nl", "en"):
                 command = [sys.executable, "-m", "irgaia", "report", "--in", str(source),
                            "--out", tmp, "--lang", lang]
@@ -68,9 +80,37 @@ class ReportTests(unittest.TestCase):
                     self.assertIsNone(pattern.search(strip_non_claims(text)))
                 self.assertIn("<!-- irgaia-non-claims-start -->", text)
                 self.assertIn("<!-- irgaia-non-claims-end -->", text)
-                self.assertIn("IRG-M08", text)
                 self.assertIn("not observable via MailBackend v1", text)
                 self.assertIn("IRG-M01", text)
+
+    def test_real_measure_samples_in_both_languages(self) -> None:
+        for lang in ("nl", "en"):
+            roomy = render_report(sample("ruim"), lang)
+            narrow = render_report(sample("krap"), lang)
+            self.assertNotEqual(roomy, narrow)
+            for report in (roomy, narrow):
+                self.assertIn("## 1. ", report)
+                self.assertIn("## 2. ", report)
+                self.assertIn("| `read.folders` |", report)
+                self.assertIn("| `read` |", report)
+                self.assertIn("`intern` / `internal`", report)
+                for needle in MAIL_STRINGS + ["subject", "body", "address"]:
+                    self.assertNotIn(needle, report)
+            self.assertIn("| `sent` | 5 |", roomy)
+            self.assertIn("| `sent` | 0 |", narrow)
+            self.assertIn("| Internal token ids | IRG-INT-01 |" if lang == "en" else "| Interne token-ids | IRG-INT-01 |", roomy)
+            if lang == "en":
+                for word in ("niet getest", "mogelijk volgens manifest", "Markertoken", "Mapalias"):
+                    self.assertNotIn(word, roomy)
+                    self.assertNotIn(word, narrow)
+
+    def test_folder_alias_optional_and_independent_of_markers(self) -> None:
+        measure = sample("ruim")
+        measure["level_b"].pop("folder_alias")
+        report = render_report(measure, "en")
+        self.assertNotIn("Folder alias", report)
+        measure["level_b"]["folder_alias"] = {"spec_term": "local", "fixture_term": "mapped"}
+        self.assertIn("`local` / `mapped`", render_report(measure, "en"))
 
     def test_counters_and_missing_fields(self) -> None:
         roomy = render_report(MEASURE, "nl")

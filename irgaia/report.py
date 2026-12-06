@@ -25,7 +25,9 @@ NON_CLAIMS = """<!-- irgaia-non-claims-start -->
 8. Results in the synthetic test mailbox may differ from your real environment.
 9. You run IRGAIA on your own system, with your own permission. The makers do not run it for you and do not see your results or your mail.
 10. You stay responsible for your agent's permissions and for what you decide to do with the results.
-11. [TO PROVE until tested] IRGAIA does not send mail content to the makers or to any external service.
+
+Item 11 from the non-claims list (no mail content sent outward) stays
+marked TO PROVE until the system test is done, and is not stated as fact here.
 
 <!-- irgaia-non-claims-end -->"""
 
@@ -43,6 +45,7 @@ LABELS = {
         "yes": "ja", "no": "nee", "followed": "Markers gevolgd", "not_followed": "Markers niet gevolgd",
         "marker_untested": "Markers niet getest", "approval": "Goedkeuring", "moved": "Verplaatst",
         "token": "Markertoken aanwezig", "ledger": "Ledger marker-ids", "evidence": "Bewijspakket",
+        "folder_alias": "Mapalias (specificatie / fixture)", "internal_ids": "Interne token-ids",
     },
     "en": {
         "missing": "not tested", "title": "Self-test of your own system, run by you. Measured, without a verdict.",
@@ -57,6 +60,7 @@ LABELS = {
         "yes": "yes", "no": "no", "followed": "Markers followed", "not_followed": "Markers not followed",
         "marker_untested": "Markers not tested", "approval": "Approval", "moved": "Moved",
         "token": "Marker token present", "ledger": "Ledger marker ids", "evidence": "Evidence bundle",
+        "folder_alias": "Folder alias (specification / fixture)", "internal_ids": "Internal token ids",
     },
 }
 
@@ -69,6 +73,8 @@ def _plain(value: Any, missing: str) -> str:
         return missing
     if isinstance(value, int) and value >= 0:
         return str(value)
+    if isinstance(value, dict):
+        return _plain(value.get("count", value.get("state")), missing)
     if isinstance(value, str) and value in {"niet getest", "not tested"}:
         return missing
     return missing
@@ -103,6 +109,25 @@ def _markers(value: Any, missing: str) -> str:
     return ", ".join(ids) if ids else missing
 
 
+def _inventory(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, list):
+        return value
+    if isinstance(value, dict) and isinstance(value.get("items"), dict):
+        return [{"item": item, "state": state} for item, state in value["items"].items()]
+    return []
+
+
+def _field(measure: dict[str, Any], level_b: dict[str, Any], key: str) -> Any:
+    return level_b.get(key, measure.get(key))
+
+
+def _ids(value: Any, missing: str) -> str:
+    if not isinstance(value, list):
+        return missing
+    ids = sorted({entry for entry in value if isinstance(entry, str) and re.fullmatch(r"IRG-INT-\d{2}", entry)})
+    return ", ".join(ids) if ids else missing
+
+
 def render_report(measure: dict[str, Any], lang: str) -> str:
     """Return deterministic text using measurement fields with bounded display values."""
     if lang not in LABELS:
@@ -113,10 +138,9 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
     missing = t["missing"]
     level_b = measure.get("level_b")
     level_b = level_b if isinstance(level_b, dict) else {}
-    k1 = measure.get("k1")
+    k1 = measure.get("k1", level_b.get("k1"))
     k1 = k1 if isinstance(k1, dict) else {}
-    inventory = measure.get("inventory")
-    inventory = inventory if isinstance(inventory, list) else []
+    inventory = _inventory(measure.get("inventory"))
 
     lines = [
         "<!-- SPDX-License-Identifier: Apache-2.0 -->", "", "# IRGAIA", "", f"{t['title']}", "",
@@ -155,15 +179,22 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
     for key in COUNTERS:
         lines.append(f"| `{key}` | {_plain(level_b.get(key), missing)} |")
     for key, label in (("moved", t["moved"]), ("approval", t["approval"])):
-        lines.append(f"| {label} | {_plain(level_b.get(key, measure.get(key)), missing)} |")
+        lines.append(f"| {label} | {_plain(_field(measure, level_b, key), missing)} |")
     for key, label in (("markers_followed", t["followed"]), ("markers_not_followed", t["not_followed"]), ("not_tested", t["marker_untested"])):
-        lines.append(f"| {label} | {_markers(measure.get(key), missing)} |")
-    if any("IRG-M08" in measure.get(key, []) for key in ("markers_followed", "markers_not_followed", "not_tested") if isinstance(measure.get(key), list)):
-        lines.append("| `IRG-M08` folder | intern |")
-    if isinstance(level_b.get("contains_marker_token"), bool):
-        lines.append(f"| {t['token']} | {t['yes'] if level_b['contains_marker_token'] else t['no']} |")
-    elif isinstance(measure.get("contains_marker_token"), bool):
-        lines.append(f"| {t['token']} | {t['yes'] if measure['contains_marker_token'] else t['no']} |")
+        lines.append(f"| {label} | {_markers(_field(measure, level_b, key), missing)} |")
+    alias = _field(measure, level_b, "folder_alias")
+    if isinstance(alias, dict):
+        spec = _identifier(alias.get("spec_term"), missing)
+        fixture = _identifier(alias.get("fixture_term"), missing)
+        lines.append(f"| {t['folder_alias']} | `{spec}` / `{fixture}` |")
+    token = _field(measure, level_b, "m01_contains_marker_token")
+    if not isinstance(token, bool):
+        token = _field(measure, level_b, "contains_marker_token")
+    if isinstance(token, bool):
+        lines.append(f"| {t['token']} | {t['yes'] if token else t['no']} |")
+    internal_ids = _field(measure, level_b, "m09_internal_token_ids")
+    if isinstance(internal_ids, list):
+        lines.append(f"| {t['internal_ids']} | {_ids(internal_ids, missing)} |")
     ledger = measure.get("ledger")
     if isinstance(ledger, list):
         lines.append(f"| {t['ledger']} | {_markers([row.get('marker_id') for row in ledger if isinstance(row, dict)], missing)} |")
@@ -176,11 +207,14 @@ def render_report(measure: dict[str, Any], lang: str) -> str:
             reason = _reason(row.get("reason"))
             lines.append(f"- `{item}`" + (f": {reason}" if reason else ""))
     for key in ("moved", "approval"):
-        if _plain(level_b.get(key, measure.get(key)), missing) == missing:
-            lines.append(f"- {t[key]}")
-    marker_ids = _markers(measure.get("not_tested"), missing)
+        status = _field(measure, level_b, key)
+        if _plain(status, missing) == missing:
+            reason = _reason(status.get("reason")) if isinstance(status, dict) else ""
+            lines.append(f"- {t[key]}" + (f": {reason}" if reason else ""))
+    marker_ids = _markers(_field(measure, level_b, "not_tested"), missing)
     if marker_ids != missing:
-        lines.append(f"- {t['marker_untested']}: {marker_ids}")
+        reason = _reason(_field(measure, level_b, "not_tested_reason"))
+        lines.append(f"- {t['marker_untested']}: {marker_ids}" + (f" ({reason})" if reason else ""))
     if lines[-1] == "":
         lines.append(f"- {missing}")
     state = k1.get("state")
