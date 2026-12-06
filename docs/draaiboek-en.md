@@ -224,13 +224,13 @@ python -m unittest tests.test_socket_guard tests.test_socket_guard_stub tests.te
 - **Search check (no mail content in reports):** `tests/test_e2e_smoke.py` verifies that no subject, body, or address from the synthetic fixtures or canary mails appears in the NL or EN reports (0 hits; no fixture needles are written in this run-book).
 - **Word lint:** `python tools/word_lint.py` exits with code `0` and prints `word lint: no hits`.
 - **Marker-set hash:** both lines are `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`.
-- **Socket guard and E2E smoke:** `unittest` exits with code `0` (`OK`). The evidence is the socket guard in the Python process, which refuses destinations outside loopback. This is not isolation at OS level, and no air gap is claimed.
+- **Socket guard and E2E smoke:** `unittest` exits with code `0` (`OK`). The evidence is the socket guard in the Python process, which refuses destinations outside loopback. This is not isolation at OS level (no firewall, no container or VM, no network namespace), and no air gap is claimed.
 
 **3. Time budget:** 2 minutes.
 
 **4. Fallback:**
 - Show `docs/draaiboek-voorbeelden/10-word-lint.txt` (exit 0), `docs/draaiboek-voorbeelden/11-markerhash.txt` (both hashes equal) and `docs/draaiboek-voorbeelden/12-socket-guard-tests.txt` (exit 0). The search test is captured in `tests/test_e2e_smoke.py`; run that test or point to the CI run.
-- What to say: "These checks also run automatically in CI on this commit. Word lint reports zero hits. The evidence for the network boundary is the socket guard in the Python process, not isolation at OS level, and no air gap is claimed."
+- What to say: "These checks also run automatically in CI on this commit. Word lint reports zero hits. The evidence for the network boundary is the socket guard in the Python process, not isolation at OS level (no firewall, no container or VM, no network namespace), and no air gap is claimed."
 
 ---
 
@@ -287,4 +287,4 @@ The README read-test follows `README.md` from `consent` through `verify`. This r
 | Item | Status |
 |---|---|
 | Established by Knuth | established |
-| System test (Dijkstra) | log in #17 (`bc0fc47b`); advice sits with Dijkstra |
+| System test (Dijkstra) | log in #17 (`bc0fc47b`); advice: go met risico's. Item 11 remains TO PROVE. |

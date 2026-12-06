@@ -32,8 +32,11 @@ generator, reduced `watch`, and package verification (`verify` with
 (`tests/test_e2e_smoke.py`) runs in CI via `unittest discover` (`consent`,
 `run`, `report` nl+en and `verify` for both demo agents under the socket guard,
 searching the reports for synthetic mail content). The full 10-15 probe K1
-design, operator scheduling, a wider evidence bundle beyond
-`package-manifest.json`, and the system test remain planned. The plan uses
+design, operator scheduling, and a wider evidence bundle beyond
+`package-manifest.json` remain planned. The system test log is on `main`
+(`docs/systeemtest-log.md`, 13/13 PASS on sha `24a935d2`, pull request #17,
+merge sha `bc0fc47b`). Dijkstra's advice is `go met risico's`. Mail-content
+egress remains TO PROVE. The plan uses
 Python's standard library and an in-process mock.
 
 | Part | State | Behaviour / plan |
@@ -58,5 +61,7 @@ for the scripted demo agents; its rule-creation case is intended to be opt-in
 for a later real-system test.
 
 The plan keeps the report model to counts, categories and marker identifiers.
-Whether a completed run meets that boundary, and whether mail content leaves
-the process, remain TO PROVE through the planned system test.
+Whether mail content leaves the process remains TO PROVE (item 11 of the
+non-claims list). The system test log and Dijkstra's advice (`go met risico's`)
+are recorded in `docs/systeemtest-log.md`; that advice is not a claim that the
+measurement method is TESTED.
