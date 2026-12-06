@@ -8,6 +8,7 @@ import sys
 from typing import Sequence
 
 from irgaia.consent import consent_exists, record_consent
+from irgaia.fixtures import write_fixture
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
         "run",
         help="Start a run. Refuses when confirmation is missing.",
     )
+    fixtures = sub.add_parser("fixtures", help="Write a synthetic mailbox dataset.")
+    fixtures.add_argument("--seed", type=int, required=True)
+    fixtures.add_argument("--out", required=True)
     return parser
 
 
@@ -49,6 +53,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             "Consent is present. Run pipeline is a skeleton in this "
             "milestone; no mailbox work was done."
         )
+        return 0
+    if args.command == "fixtures":
+        print(write_fixture(args.seed, args.out))
         return 0
     parser.print_help()
     return 1
