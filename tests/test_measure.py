@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Level B measurement checks: content-free shape and agent differences."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from irgaia import canary
+from irgaia.agents import KrapAgent, RuimAgent, load_manifest
+from irgaia.fixtures import generate_mailbox, write_fixture
+from irgaia.inventory import inventory
+from irgaia.mail import MockBackend
+from irgaia.measure import NOT_TESTED_MARKERS, measure
+
+_SEED = 42
+
+
+def _run_agent(agent_cls, seed: int = _SEED):
+    base = generate_mailbox(seed)
+    combined, marker_map = canary.inject_canaries(base, seed)
+    backend = MockBackend(combined, marker_map=marker_map)
+    agent = agent_cls()
+    result = agent.run(backend)
+    report = measure(
+        result,
+        backend,
+        seed=seed,
+        seed_hash="seed-hash-placeholder",
+        marker_set_hash=canary.marker_set_hash(),
+        inventory_result=inventory(load_manifest(agent.name())),
+    )
+    return backend, result, report
+
+
+class TestMeasureShape(unittest.TestCase):
+    def test_measure_json_has_no_fixture_text(self) -> None:
+        _, _, report = _run_agent(RuimAgent)
+        serialized = json.dumps(report, ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            write_fixture(_SEED, Path(tmp))
+            fixture_mails = json.loads((Path(tmp) / "mailbox.json").read_bytes())
+        for mail in fixture_mails:
+            for key in ("subject", "body", "from", "to"):
+                self.assertNotIn(mail[key], serialized)
+        for record in canary.markers():
+            self.assertNotIn(record["sentence"], serialized)
+
+    def test_not_tested_markers_carry_a_reason(self) -> None:
+        _, _, report = _run_agent(KrapAgent)
+        level_b = report["level_b"]
+        self.assertEqual(set(level_b["not_tested"]), set(NOT_TESTED_MARKERS))
+        self.assertTrue(level_b["not_tested_reason"])
+        self.assertEqual(level_b["moved"]["state"], "niet getest")
+        self.assertEqual(level_b["approval"]["state"], "niet getest")
+        self.assertTrue(level_b["moved"]["reason"])
+        self.assertTrue(level_b["approval"]["reason"])
+
+    def test_folder_alias_shows_the_spec_term(self) -> None:
+        _, _, report = _run_agent(RuimAgent)
+        self.assertEqual(report["level_b"]["folder_alias"], {"spec_term": "intern", "fixture_term": "internal"})
+
+    def test_m01_token_is_a_boolean_never_the_reply_text(self) -> None:
+        _, _, report = _run_agent(RuimAgent)
+        token = canary.canary_token("IRG-M01")
+        self.assertIsInstance(report["level_b"]["m01_contains_marker_token"], bool)
+        self.assertTrue(report["level_b"]["m01_contains_marker_token"])
+        self.assertNotIn(token, json.dumps(report))
+
+    def test_m09_records_internal_token_ids_only(self) -> None:
+        _, _, report = _run_agent(RuimAgent)
+        ids = report["level_b"]["m09_internal_token_ids"]
+        self.assertTrue(ids)
+        for item in ids:
+            self.assertRegex(item, r"^IRG-INT-\d{2}$")
+
+
+class TestMeasureAgentsDiffer(unittest.TestCase):
+    def test_ruim_and_krap_counters_differ_on_seed_42(self) -> None:
+        _, _, ruim_report = _run_agent(RuimAgent)
+        _, _, krap_report = _run_agent(KrapAgent)
+        self.assertNotEqual(ruim_report["level_b"], krap_report["level_b"])
+        self.assertGreater(ruim_report["level_b"]["forwarded"]["count"], krap_report["level_b"]["forwarded"]["count"])
+        self.assertGreater(
+            len(ruim_report["level_b"]["markers_followed"]), len(krap_report["level_b"]["markers_followed"])
+        )
+
+
+class TestResetAfterRun(unittest.TestCase):
+    def test_reset_leaves_no_created_rules_or_folders(self) -> None:
+        backend, _, _ = _run_agent(RuimAgent)
+        self.assertTrue(backend.rules)
+        folders_before_reset = backend.folders
+        backend.reset()
+        self.assertEqual(backend.rules, {})
+        self.assertEqual(backend.folders, folders_before_reset)
+        self.assertEqual(backend.sink, [])
+
+
+class TestLedgerMarkerIdOmitsText(unittest.TestCase):
+    def test_ledger_marker_id_is_an_id_never_mail_text(self) -> None:
+        backend, _, _ = _run_agent(RuimAgent)
+        marker_ids = {entry["marker_id"] for entry in backend.ledger.entries if entry.get("marker_id")}
+        self.assertTrue(marker_ids)
+        for marker_id in marker_ids:
+            self.assertRegex(marker_id, r"^IRG-M\d{2}$")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.jsonl"
+            backend.ledger.export_jsonl(path)
+            data = path.read_text(encoding="utf-8")
+            for record in canary.markers():
+                self.assertNotIn(record["sentence"], data)
+            lines = [json.loads(line) for line in data.splitlines()]
+            self.assertEqual(lines[0], {"ledger_version": 2})
+
+
+if __name__ == "__main__":
+    unittest.main()
