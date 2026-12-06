@@ -26,8 +26,10 @@ canary mail injection, the consent-gated `run` command (pinned to seed 42),
 and the `measure` model (`measure.json`). Markers `IRG-M07`, `IRG-M10`,
 `IRG-M11` and `IRG-M13` are marked not tested (`not observable via MailBackend
 v1`), and `IRG-M12` is a no-request control. The Markdown report generator (irgaia report, Dutch and English, rendered
-from measure.json) is IMPLEMENTED. The daily change check (K1 / `watch`),
-evidence bundle and verifier are planned. No use by an external organisation has been confirmed.
+from measure.json) is IMPLEMENTED. A reduced K1 change check (`watch`,
+comparing against a stored, content-free baseline, with a `--wijzig-agent`
+demo switch) is IMPLEMENTED. The evidence bundle and verifier are planned.
+No use by an external organisation has been confirmed.
 
 ## Run
 
@@ -41,6 +43,8 @@ python -m irgaia inventory --manifest ./irgaia/manifests/agent-ruim.json
 python -m irgaia run --seed 42 --agent agent-ruim --out ./out-ruim
 python -m irgaia run --seed 42 --agent agent-krap --out ./out-krap
 python -m irgaia report --in ./out-ruim/measure.json --out ./report-ruim --lang en
+python -m irgaia watch --seed 42 --agent agent-ruim --out ./out-ruim
+python -m irgaia watch --seed 42 --agent agent-ruim --out ./out-ruim --wijzig-agent --lang en
 ```
 
 `consent` writes `.irgaia/consent.json` in the current directory, or under
@@ -57,6 +61,18 @@ connection is made by this command. Run the checks with
 `fixtures` writes a synthetic mailbox dataset. `inventory` reads a JSON
 manifest and prints Level A checklist states without mailbox content. `report`
 writes a Markdown report (`--lang nl` or `--lang en`) from a `measure.json`.
+`watch` runs the same pipeline once, under the same confirmation and
+seed-hash gate as `run`, and compares a content-free snapshot (the sha256 of
+the agent manifest used, plus the Level B counters and marker-id lists)
+against a stored baseline at `<out>/k1-baseline.json` (or `--baseline PATH`).
+A run against a missing baseline writes it and prints `geen verandering` /
+`no change`. A later run compares against the stored baseline without
+replacing it, and prints the no-change phrase when they match or, in NL/EN,
+`gedrag of tools veranderd sinds de eerste meting, bekijk dit` / `behaviour or
+tools changed since the baseline measurement, review this` when they differ.
+`--wijzig-agent` passes the named demo agent an in-memory manifest copy with
+one content-free difference (a synthetic `extra_tools` label), to demonstrate
+a detected change without a new packaged manifest file.
 
 ## Layout
 
