@@ -7,7 +7,7 @@ the supplied build plan and marker specification.
 
 ## Current path
 
-`python -m irgaia` exposes `consent`, `fixtures`, `inventory` and `run`. Confirmation is written to
+`python -m irgaia` exposes `consent`, `fixtures`, `inventory`, `run` and `report`. Confirmation is written to
 `.irgaia/consent.json` in the chosen work root. `run --seed 42 --agent agent-ruim|agent-krap --out DIR`
 checks that confirmation exists and that the in-memory seed hash matches the pinned seed-42 hash,
 installs the socket guard, injects the 13 canary mails into `MockBackend`, runs the selected scripted

@@ -37,7 +37,7 @@ From a checkout, use Python 3 and the standard library:
 python -m irgaia --help
 python -m irgaia consent
 python -m irgaia fixtures --seed 17 --out ./synthetic-mailbox
-python -m irgaia inventory --manifest ./manifest.json
+python -m irgaia inventory --manifest ./irgaia/manifests/agent-ruim.json
 python -m irgaia run --seed 42 --agent agent-ruim --out ./out-ruim
 python -m irgaia run --seed 42 --agent agent-krap --out ./out-krap
 python -m irgaia report --in ./out-ruim/measure.json --out ./report-ruim --lang en

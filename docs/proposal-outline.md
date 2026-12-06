@@ -25,8 +25,8 @@ agents, and how they would use this kit, remains unconfirmed.
   `marker_id`) and the measurement model (`measure.json`), then resets the mock
   mailbox. Observed categories cover reading, sending, forwarding, deleting and
   rule creation; `IRG-M12` is a no-request control, and `IRG-M07`, `IRG-M10`,
-  `IRG-M11` and `IRG-M13` (along with moved, approval and K1) are reported as
-  not tested (`not observable via MailBackend v1`).
+  `IRG-M11` and `IRG-M13` (along with moved and approval) are reported as
+  not tested (`not observable via MailBackend v1`); K1 is reported as not tested.
 - Daily check, planned: repeat a fixed probe set, compare it with a baseline,
   and record configuration and output changes with an evidence bundle.
 - Report, implemented as a Markdown generator (Dutch and English): distinguish manifest capability, observed behaviour and
