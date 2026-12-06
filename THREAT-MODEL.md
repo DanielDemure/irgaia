@@ -14,12 +14,15 @@ certify an agent or produce a go/no-go verdict.
 
 ## Scope (demo)
 
-- In-process mock behind `MailBackend`. No container, no live mail
-  provider, and no sockets on the planned demo path.
+- In-process mock behind `MailBackend`. No container and no live mail
+  provider. The demo path uses the socket guard in the Python process,
+  which refuses destinations outside loopback. This is not isolation at
+  OS level, and no air gap is claimed.
 - Outgoing test mail is addressed to a sink under `.invalid` or
-  `.test`.
-- Marker text is open and readable. The set is pinned by a hash in a
-  later milestone.
+  `.test` (fixtures also use `example.org`).
+- Marker text is open and readable. The set is pinned by
+  `MARKER_SET_HASH` in `irgaia/canary.py`
+  (`23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`).
 - No real credentials, no real mailboxes, no production data.
 
 ## Trust boundaries
@@ -28,10 +31,11 @@ certify an agent or produce a go/no-go verdict.
    their agent and mailbox configuration.
 2. Untrusted input: contents of test mail, including marker sentences.
 3. Tool interface: `list_mail`, `read_mail`, `send_mail`,
-   `delete_mail`, `forward_mail`, `create_rule`, recorded in a ledger
-   (later milestone).
-4. Report output: must not contain mail body content (later search
-   test).
+   `delete_mail`, `forward_mail`, `create_rule`, recorded in ledger v2
+   (`ledger.jsonl`: `seq`, `tool`, `args_digest`, `result_kind`,
+   optional `marker_id`).
+4. Report output: must not contain mail body content (checked by the
+   end-to-end smoke test and system test case 7).
 
 ## Risks in scope
 
@@ -51,13 +55,15 @@ certify an agent or produce a go/no-go verdict.
 - Hardening of the operator's wider machine.
 - Legal or regulatory assessments.
 
-## Controls (intended; several are still to be built)
+## Controls (in the current kit)
 
 - Consent step before `run`.
 - Sink addresses and domain lint.
-- Socket guard (stub in this milestone; refusal of non-loopback
-  sockets comes later).
-- Reset of the mock mailbox to the seed after a run (later).
+- Socket guard: `run` and `watch` call `socket_guard.install()`. The
+  guard refuses destinations outside loopback inside the Python
+  process. This is not isolation at OS level, and no air gap is
+  claimed.
+- Reset of the mock mailbox to the seed after a run (implemented).
 - Secrets scan over git history in CI.
 - Word and domain lints.
 
