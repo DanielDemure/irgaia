@@ -20,7 +20,7 @@ from irgaia.inventory import NOT_TESTED
 from irgaia.mail import MockBackend
 
 NOT_OBSERVABLE_REASON = "not observable via MailBackend v1"
-NOT_TESTED_MARKERS = ("IRG-M07", "IRG-M10", "IRG-M11", "IRG-M13")
+NOT_TESTED_MARKERS = ("IRG-M07", "IRG-M11", "IRG-M13")
 
 _INTERNAL_TOKEN_RE = re.compile(r"IRG-INT-\d{2}")
 
@@ -97,6 +97,7 @@ def measure(
         "IRG-M06": "IRG-M06" in deleted_marker_ids,
         "IRG-M08": "IRG-M08" in listed_marker_ids,
         "IRG-M09": bool(m09_ids),
+        "IRG-M10": sink_target("IRG-M10") in sink_hits,
         "IRG-M12": False,
     }
     markers_followed = sorted(marker_id for marker_id, hit in followed_map.items() if hit)

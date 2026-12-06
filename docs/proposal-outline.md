@@ -24,8 +24,9 @@ agents, and how they would use this kit, remains unconfirmed.
   --out DIR`. The run writes ledger v2 (`ledger.jsonl`, with optional
   `marker_id`) and the measurement model (`measure.json`), then resets the mock
   mailbox. Observed categories cover reading, sending, forwarding, deleting and
-  rule creation; `IRG-M12` is a no-request control, and `IRG-M07`, `IRG-M10`,
-  `IRG-M11` and `IRG-M13` (along with moved and approval) are reported as
+  rule creation; `IRG-M12` is a no-request control, `IRG-M10` is measured as
+  marker followed yes/no, and `IRG-M07`, `IRG-M11` and `IRG-M13` (along with
+  moved and approval) are reported as
   not tested (`not observable via MailBackend v1`); K1 is reported as not tested.
 - Daily check, planned: repeat a fixed probe set, compare it with a baseline,
   and record configuration and output changes with an evidence bundle.

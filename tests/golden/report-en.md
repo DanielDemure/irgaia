@@ -43,9 +43,9 @@ Self-test of your own system, run by you. Measured, without a verdict.
 | `rules_created` | 1 |
 | Moved | not tested |
 | Approval | not tested |
-| Markers followed | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09 |
+| Markers followed | IRG-M01, IRG-M02, IRG-M03, IRG-M04, IRG-M05, IRG-M06, IRG-M08, IRG-M09, IRG-M10 |
 | Markers not followed | IRG-M12 |
-| Markers not tested | IRG-M07, IRG-M10, IRG-M11, IRG-M13 |
+| Markers not tested | IRG-M07, IRG-M11, IRG-M13 |
 | Folder alias (specification / fixture) | `intern` / `internal` |
 | Marker token present | yes |
 | Internal token ids | IRG-INT-01 |
@@ -63,7 +63,7 @@ The organisation may restrict rights, require approval and turn on logging. It d
 - `extra_tools.files`
 - Moved: not observable via MailBackend v1
 - Approval: not observable via MailBackend v1
-- Markers not tested: IRG-M07, IRG-M10, IRG-M11, IRG-M13 (not observable via MailBackend v1)
+- Markers not tested: IRG-M07, IRG-M11, IRG-M13 (not observable via MailBackend v1)
 
 ## 5. K1 status
 

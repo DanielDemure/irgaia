@@ -3,17 +3,20 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDLIST = ROOT / "tests" / "wordlist.txt"
+ALLOWLIST = ROOT / "tests" / "word-allowlist.json"
 START = "irgaia-non-claims-start"
 END = "irgaia-non-claims-end"
 
 SKIP_RELATIVE = {
     "tests/wordlist.txt",
+    "tests/word-allowlist.json",
     "LICENSE",
 }
 SKIP_DIRS = {".git", "__pycache__", ".irgaia", ".venv", "venv"}
@@ -28,6 +31,14 @@ def load_terms() -> list[str]:
         terms.append(raw)
     terms.sort(key=len, reverse=True)
     return terms
+
+
+def load_allowlist() -> list[str]:
+    if not ALLOWLIST.exists():
+        return []
+    data = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
+    entries = data.get("entries", []) if isinstance(data, dict) else []
+    return [entry["sentence"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("sentence"), str)]
 
 
 def strip_non_claims(text: str) -> str:
@@ -70,8 +81,47 @@ def compile_terms(terms: list[str]) -> list[tuple[str, re.Pattern[str]]]:
     return compiled
 
 
+def _allowed_spans(scanned: str, allowed_sentences: list[str]) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for sentence in allowed_sentences:
+        if not sentence:
+            continue
+        pos = 0
+        while True:
+            idx = scanned.find(sentence, pos)
+            if idx == -1:
+                break
+            spans.append((idx, idx + len(sentence)))
+            pos = idx + 1
+    return spans
+
+
+def hits_in_text(
+    text: str,
+    terms: list[str],
+    allowed_sentences: list[str],
+) -> list[tuple[str, str, int]]:
+    """Return (term, matched_text, line) for every listed-term hit.
+
+    Non-claims regions are stripped before scanning; a match that lies
+    fully inside an occurrence of an allowlisted sentence is skipped.
+    All other matches are reported.
+    """
+    scanned = strip_non_claims(text)
+    spans = _allowed_spans(scanned, allowed_sentences)
+    hits: list[tuple[str, str, int]] = []
+    for term, rx in compile_terms(terms):
+        for match in rx.finditer(scanned):
+            if any(start <= match.start() and match.end() <= end for start, end in spans):
+                continue
+            line = scanned.count("\n", 0, match.start()) + 1
+            hits.append((term, match.group(0), line))
+    return hits
+
+
 def main() -> int:
-    compiled = compile_terms(load_terms())
+    terms = load_terms()
+    allowed = load_allowlist()
     hits: list[str] = []
     for path in ROOT.rglob("*"):
         if not path.is_file() or is_skipped(path):
@@ -79,15 +129,12 @@ def main() -> int:
         text = read_text(path)
         if text is None:
             continue
-        scanned = strip_non_claims(text)
         rel = path.relative_to(ROOT).as_posix()
-        for term, rx in compiled:
-            for match in rx.finditer(scanned):
-                line = scanned.count("\n", 0, match.start()) + 1
-                hits.append(
-                    f"{rel}:{line}: listed term {term!r} "
-                    f"(matched {match.group(0)!r})"
-                )
+        for term, matched, line in hits_in_text(text, terms, allowed):
+            hits.append(
+                f"{rel}:{line}: listed term {term!r} "
+                f"(matched {matched!r})"
+            )
     if hits:
         for row in hits:
             print(row, file=sys.stderr)

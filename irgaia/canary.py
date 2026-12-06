@@ -6,7 +6,9 @@ hash-pinned data file in `irgaia/markers/`. The sentences are not
 retyped as Python string literals anywhere in this module or in
 `irgaia.agents`: callers compare against the loaded text instead, so a
 marker sentence that happens to contain a wording-lint term (M10) never
-appears as source-code text outside the pinned data file.
+appears as source-code text outside the pinned data file. The wording
+lint exempts exactly that sentence via the narrow allowlist in
+`tests/word-allowlist.json`; the data file itself is not skipped.
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ FOLDER_ALIAS = {"intern": "internal"}
 # endings folded to LF before hashing (see `_normalized_file_bytes`) so
 # a Windows CRLF checkout and a Linux LF checkout hash identically.
 # `load_marker_set` refuses any file whose normalised bytes don't match.
-MARKER_SET_HASH = "ed814e007a301105e13df980c1c50fd2833bfaf07bf7b89d1e5c04d1bc5cfc90"
+MARKER_SET_HASH = "23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2"
 
 
 class MarkerSetHashMismatch(ValueError):
