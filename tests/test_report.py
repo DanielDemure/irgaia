@@ -69,7 +69,9 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 path = Path(tmp) / f"report-{lang}.md"
                 content = path.read_bytes()
-                self.assertEqual(content, (ROOT / "tests" / "golden" / f"report-{lang}.md").read_bytes())
+                golden = (ROOT / "tests" / "golden" / f"report-{lang}.md").read_bytes()
+                # A Windows checkout may hold the golden file with CRLF; the report itself is LF.
+                self.assertEqual(content, golden.replace(b"\r\n", b"\n"))
                 again = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                                        check=False)
                 self.assertEqual(again.returncode, 0, again.stderr)
