@@ -1,3 +1,3 @@
 exit=0
-C:\Users\danie\irgaia-work\gen-voorbeelden\pkg-krap\report-nl.md
+$work\pkg-krap\report-nl.md
 
