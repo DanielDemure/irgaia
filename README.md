@@ -19,8 +19,9 @@ This is a kit under development for a proposed 16 December 2026 demo. The CLI
 records operator confirmation and checks for its presence before `run`. The
 current `run` command does no mailbox work. Synthetic fixtures, the mock
 mailbox with its ledger and local sink, the socket guard, and the Level A
-manifest inventory are IMPLEMENTED. The demo agent, canary markers,
-measurement, report, evidence bundle and daily change check are planned.
+manifest inventory and the two scripted demo agents (`agent-ruim` and
+`agent-krap`, simulations without a model) are IMPLEMENTED. The canary
+markers, measurement, report, evidence bundle and daily change check are planned.
 No use by an external organisation has been confirmed.
 
 ## Run
