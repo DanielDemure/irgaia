@@ -17,6 +17,7 @@ from irgaia.fixtures import generate_mailbox, write_fixture
 from irgaia.inventory import inventory, inventory_from_path
 from irgaia.mail import MockBackend
 from irgaia.measure import measure
+from irgaia.report import report_from_path
 
 # Hash of the seed-42 fixture mailbox produced by `irgaia.fixtures.write_fixture`
 # on the current, frozen fixture generator. `run` refuses to start on any
@@ -57,6 +58,10 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--out", required=True)
     inventory_parser = sub.add_parser("inventory", help="Print Level A manifest checklist states.")
     inventory_parser.add_argument("--manifest", required=True)
+    report = sub.add_parser("report", help="Write a Markdown measurement report.")
+    report.add_argument("--in", dest="input_path", required=True)
+    report.add_argument("--out", required=True)
+    report.add_argument("--lang", choices=("nl", "en"), required=True)
     return parser
 
 
@@ -148,6 +153,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Cannot read inventory manifest: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "report":
+        try:
+            path = report_from_path(args.input_path, args.out, args.lang)
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            print(f"Cannot write report: {exc}", file=sys.stderr)
+            return 2
+        print(path)
         return 0
     parser.print_help()
     return 1
