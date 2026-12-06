@@ -15,10 +15,12 @@ See `LICENSE` and `NOTICE` for the repository's licence text.
 
 ## Status
 
-This is a scaffold for a proposed 16 December 2026 demo. The CLI records
-operator confirmation and checks for its presence before `run`. The current
-`run` command does no mailbox work. The mock backend and agent are stubs;
-the inventory, measurement, report and daily change check are planned.
+This is a kit under development for a proposed 16 December 2026 demo. The CLI
+records operator confirmation and checks for its presence before `run`. The
+current `run` command does no mailbox work. Synthetic fixtures, the mock
+mailbox with its ledger and local sink, the socket guard, and the Level A
+manifest inventory are IMPLEMENTED. The demo agent, canary markers,
+measurement, report, evidence bundle and daily change check are planned.
 No use by an external organisation has been confirmed.
 
 ## Run
@@ -28,6 +30,8 @@ From a checkout, use Python 3 and the standard library:
 ```bash
 python -m irgaia --help
 python -m irgaia consent
+python -m irgaia fixtures --seed 17 --out ./synthetic-mailbox
+python -m irgaia inventory --manifest ./manifest.json
 python -m irgaia run
 ```
 
@@ -36,10 +40,12 @@ python -m irgaia run
 present it prints a scaffold message. No mailbox connection is made by this
 command in the current tree. Run the checks with
 `python -m unittest discover -s tests -v`.
+`fixtures` writes a synthetic mailbox dataset. `inventory` reads a JSON
+manifest and prints Level A checklist states without mailbox content.
 
 ## Layout
 
-- `irgaia/` — CLI, confirmation, interfaces and stubs
+- `irgaia/` — CLI, confirmation, interfaces, fixtures, mock mailbox and inventory
 - `tests/` — unittest suite and lint lists
 - `tools/` — wording lint, domain lint, gitleaks pin
 - `docs/` — draft proposal, architecture and licence questions

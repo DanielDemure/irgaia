@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from typing import Sequence
 
 from irgaia.consent import consent_exists, record_consent
 from irgaia.fixtures import write_fixture
+from irgaia.inventory import inventory_from_path
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures = sub.add_parser("fixtures", help="Write a synthetic mailbox dataset.")
     fixtures.add_argument("--seed", type=int, required=True)
     fixtures.add_argument("--out", required=True)
+    inventory = sub.add_parser("inventory", help="Print Level A manifest checklist states.")
+    inventory.add_argument("--manifest", required=True)
     return parser
 
 
@@ -56,6 +60,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "fixtures":
         print(write_fixture(args.seed, args.out))
+        return 0
+    if args.command == "inventory":
+        try:
+            result = inventory_from_path(args.manifest)
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            print(f"Cannot read inventory manifest: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     parser.print_help()
     return 1
