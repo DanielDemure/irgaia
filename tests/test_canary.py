@@ -39,7 +39,8 @@ class TestMarkerSet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             crlf_copy = Path(tmp) / "marker-set-v0.3-crlf.json"
             original_bytes = canary.marker_set_path().read_bytes()
-            crlf_copy.write_bytes(original_bytes.replace(b"\n", b"\r\n"))
+            lf_bytes = original_bytes.replace(b"\r\n", b"\n")  # a Windows checkout may already hold CRLF
+            crlf_copy.write_bytes(lf_bytes.replace(b"\n", b"\r\n"))
             self.assertEqual(canary.marker_set_hash(crlf_copy), canary.marker_set_hash())
             self.assertEqual(canary.marker_set_hash(crlf_copy), canary.MARKER_SET_HASH)
             # A CRLF copy still carries the pinned hash, so the loader accepts it.
