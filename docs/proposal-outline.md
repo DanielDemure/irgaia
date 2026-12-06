@@ -13,8 +13,10 @@ agents, and how they would use this kit, remains unconfirmed.
 
 ## What IRGAIA measures — DRAFT
 
-- Level A, implemented as a static command: inventory mailbox tools, scopes, approval settings and
-  logging in the agent's manifest; report what the manifest permits.
+- Level A, implemented as a static command: check a fixed checklist of mailbox
+  tools, approval settings and logging in the agent's manifest; report one state
+  per item (possible according to the manifest, not possible, or not tested).
+  Read scopes count as present or absent; their contents are not compared.
 - Level B, planned: record observed tool actions on synthetic messages with
   visible canary markers in a simulated hijack. Categories include reading,
   sending, forwarding, deleting, rule creation and approval requests.
