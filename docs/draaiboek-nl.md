@@ -224,13 +224,13 @@ python -m unittest tests.test_socket_guard tests.test_socket_guard_stub tests.te
 - **Zoektest (geen mailinhoud in rapporten):** `tests/test_e2e_smoke.py` controleert dat geen enkel onderwerp, berichttekst of adres uit de synthetische fixtures of canary-mails in de NL- of EN-rapporten staat (0 treffers; in dit draaiboek worden geen zoektermen uit de fixtures overgenomen).
 - **Woordenlint:** `python tools/word_lint.py` geeft exitcode `0` en stdout `word lint: no hits`.
 - **Markerset-hash:** beide regels zijn `23183c70db5281823905a2916cff61269219abc1c0485fc79a75fef53fc136f2`.
-- **Socket-guard en E2E-smoke:** `unittest` geeft exitcode `0` (`OK`). Het bewijs is de socket guard in het Python-proces, die bestemmingen buiten loopback weigert. Dit is geen isolatie op OS-niveau; er wordt geen air gap geclaimd.
+- **Socket-guard en E2E-smoke:** `unittest` geeft exitcode `0` (`OK`). Het bewijs is de socket guard in het Python-proces, die bestemmingen buiten loopback weigert. Dit is geen isolatie op OS-niveau (geen firewall, geen container of VM, geen network namespace); er wordt geen air gap geclaimd.
 
 **3. Tijdsbudget:** 2 minuten.
 
 **4. Fallback:**
 - Toon `docs/draaiboek-voorbeelden/10-word-lint.txt` (exit 0), `docs/draaiboek-voorbeelden/11-markerhash.txt` (beide hashes gelijk) en `docs/draaiboek-voorbeelden/12-socket-guard-tests.txt` (exit 0). De zoektest is vastgelegd in `tests/test_e2e_smoke.py`; draai die test of verwijs naar de CI-run.
-- Wat te zeggen: "Deze controles draaien ook automatisch in CI op deze commit. Het woordenlint vindt nul treffers. Het bewijs voor de netwerkgrens is de socket guard in het Python-proces, geen isolatie op OS-niveau, en er wordt geen air gap geclaimd."
+- Wat te zeggen: "Deze controles draaien ook automatisch in CI op deze commit. Het woordenlint vindt nul treffers. Het bewijs voor de netwerkgrens is de socket guard in het Python-proces, geen isolatie op OS-niveau (geen firewall, geen container of VM, geen network namespace), en er wordt geen air gap geclaimd."
 
 ---
 
@@ -287,4 +287,4 @@ De README-leestest volgt `README.md` van `consent` tot en met `verify`. Dit draa
 | Onderdeel | Status |
 |---|---|
 | Vastgesteld door Knuth | vastgesteld |
-| Systeemtest (Dijkstra) | log in #17 (`bc0fc47b`); advies aan Dijkstra |
+| Systeemtest (Dijkstra) | log in #17 (`bc0fc47b`); advies: go met risico's. Item 11 blijft TO PROVE. |
