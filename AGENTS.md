@@ -14,8 +14,9 @@ Coding agents follow these rules when they change this tree.
   Grace Hopper (Lead Developer). The kit and its tests stay on the
   Python standard library (`unittest` for tests).
 - The wording lint reads `tests/wordlist.txt`. Do not use those terms
-  in code or docs, except inside a marked non-claims block or in that
-  list file.
+  in code or docs, except inside a marked non-claims block, in that
+  list file, or as the single allowlisted sentence in
+  `tests/word-allowlist.json`.
 - Put no secrets in files, prompts, logs or workflow definitions.
 - CI must stay free of `pull_request_target` and of repository secrets.
   Workflow `permissions` stay at `contents: read` unless a later
