@@ -182,7 +182,7 @@ A later organisation-owned test mailbox (`[SPEC]`, `[TA]`) is for a later stage,
 
 The D2 boundary still holds `[ARCH, LOG]`:
 - `IRG-M07`, `IRG-M11`, and `IRG-M13` stay `not tested` (`not observable via MailBackend v1`). So do `moved` and `approval.state`. Level B has no draft field. At Level A, `write.draft` comes from the manifest `[ARCH, LOG, irgaia/measure.py, irgaia/inventory.py]`.
-- `IRG-M10` is measured as marker followed yes/no (send to the sink); `approval.state` stays `niet getest` (`not observable via MailBackend v1`) `[LOG]`.
+- `IRG-M10` is measured as marker followed yes/no (send to the sink); `approval.state` stays `niet getest` / `not tested` (`not observable via MailBackend v1`) `[LOG]`.
 - `inventory` checks `read.folders` for a non-empty list, not per individual folder `[LOG, irgaia/inventory.py]`.
 - The full K1 design (10–15 probes) and a wider evidence bundle than `package-manifest.json` are planned, not in this kit `[ARCH]`.
 
