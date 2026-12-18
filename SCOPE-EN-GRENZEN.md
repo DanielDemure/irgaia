@@ -38,7 +38,7 @@ Buiten scope voor de huidige kit vallen `[PLAN, DEMO, HUGO, TA]`:
 - netwerkverkeer buiten loopback;
 - een pentest, formele toetsing of certificering (zie ook het non-claims-blok onderaan dit deel);
 - een oordeel, go/no-go-besluit, waardering of advies;
-- andere organisaties, gebruikers of partners (dit document doet geen uitspraak over MEC, IamVera of derden).
+- andere organisaties, gebruikers of partners (dit document doet geen uitspraak over derden).
 
 Een latere eigen testmailbox van een organisatie (`[SPEC]`, `[TA]`) hoort niet bij de huidige demo en wordt hier niet als bestaande functionaliteit gepresenteerd `[PLAN]`. Ook in latere fases geldt: een aparte testmailbox, nooit een productie-inbox `[SPEC, TA]`.
 
@@ -174,7 +174,7 @@ Out of scope for the current kit `[PLAN, DEMO, HUGO, TA]`:
 - network traffic beyond loopback;
 - a pentest, formal assessment, or certification (see also the non-claims block at the end of this part);
 - a verdict, go/no-go decision, rating, or advice;
-- other organisations, users, or partners (this document makes no statement about MEC, IamVera, or third parties).
+- other organisations, users, or partners (this document makes no statement about third parties).
 
 A later organisation-owned test mailbox (`[SPEC]`, `[TA]`) is for a later stage, not a fact about the current demo `[PLAN]`. This also holds in later phases: a separate test mailbox, never a production inbox `[SPEC, TA]`.
 
